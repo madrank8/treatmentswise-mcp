@@ -42,7 +42,7 @@ describe("registry manifests", () => {
       "compare_providers",
       "get_methodology",
     ]);
-    expect(plugin.mcp.url).toBe("https://mcp.treatmentswise.com/mcp");
+    expect(plugin.cloudEndpoint).toBe("https://mcp.treatmentswise.com/mcp");
   });
 
   it("builds a Smithery server card for a known deployment origin", () => {
