@@ -5,7 +5,7 @@ export const DISCLAIMER =
 export const ORIGIN = "https://treatmentswise.com";
 
 export const SERVER_NAME = "treatmentswise";
-export const SERVER_VERSION = "1.0.0";
+export const SERVER_VERSION = "1.1.0";
 export const REGISTRY_NAME = "com.treatmentswise/mcp";
 
 /** Registry description. The MCP Registry rejects descriptions longer than 100 characters. */
@@ -18,6 +18,8 @@ export const SERVER_DESCRIPTION =
  */
 export const PLACEHOLDER_MCP_URL =
   "https://placeholder.invalid/REPLACE_WITH_DEPLOYED_MCP_URL";
+
+export const ICON_URL = "https://mcp.treatmentswise.com/icon.png";
 
 export const FAVICON_URL =
   "https://treatmentswise.com/cdn-assets/treatmentswise/favicon.svg";

@@ -1,7 +1,7 @@
 {
   "identifier": "treatmentswise",
   "name": "TreatmentsWise",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "category": "health-wellness",
   "homepage": "https://treatmentswise.com",
   "description": "Read-only comparison of provider prices, billing cycles, cancellation terms, and refund policies published on TreatmentsWise reviews. Informational comparison of published provider terms, not medical advice.",
@@ -113,5 +113,77 @@
     }
   ],
   "cloudEndpoint": "https://mcp.treatmentswise.com/mcp",
-  "authorUrl": "https://treatmentswise.com"
+  "authorUrl": "https://treatmentswise.com",
+  "icon": "https://mcp.treatmentswise.com/icon.png",
+  "prompts": [
+    {
+      "name": "compare-providers",
+      "title": "Compare provider terms",
+      "description": "Compare the published prices, billing, cancellation, and refund terms of two to six TreatmentsWise provider reviews.",
+      "arguments": [
+        {
+          "name": "providers",
+          "description": "Two to six provider names or slugs, separated by commas.",
+          "required": true
+        },
+        {
+          "name": "category",
+          "description": "Optional category slug.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "cancellation-and-refund-terms",
+      "title": "Cancellation and refund terms",
+      "description": "Summarize how one provider's subscription can be cancelled and what its refund policy says, as published by TreatmentsWise.",
+      "arguments": [
+        {
+          "name": "provider",
+          "description": "Provider name or slug.",
+          "required": true
+        },
+        {
+          "name": "category",
+          "description": "Optional category slug.",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "explore-category",
+      "title": "Explore a treatment category",
+      "description": "List the provider reviews TreatmentsWise has published in a category with their published pricing.",
+      "arguments": [
+        {
+          "name": "category",
+          "description": "Category name or slug.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "uri": "treatmentswise://categories",
+      "name": "categories",
+      "title": "Treatment categories",
+      "description": "TreatmentsWise category hubs with the number of published provider reviews in each.",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "treatmentswise://methodology",
+      "name": "methodology",
+      "title": "Editorial methodology",
+      "description": "How TreatmentsWise researches provider reviews, checks prices, and discloses affiliate relationships.",
+      "mimeType": "application/json"
+    },
+    {
+      "uri": "treatmentswise://about",
+      "name": "about",
+      "title": "About this server",
+      "description": "What this MCP server returns, which tool answers which question, and the limits of the data.",
+      "mimeType": "text/markdown"
+    }
+  ]
 }

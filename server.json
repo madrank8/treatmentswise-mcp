@@ -3,7 +3,7 @@
   "name": "com.treatmentswise/mcp",
   "title": "TreatmentsWise",
   "description": "Read-only prices, billing, cancellation, and refund facts from TreatmentsWise reviews.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "websiteUrl": "https://treatmentswise.com",
   "repository": {
     "url": "https://github.com/madrank8/treatmentswise-mcp",
@@ -11,9 +11,18 @@
   },
   "icons": [
     {
+      "src": "https://mcp.treatmentswise.com/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
       "src": "https://treatmentswise.com/cdn-assets/treatmentswise/favicon.svg",
       "mimeType": "image/svg+xml",
-      "sizes": ["any"]
+      "sizes": [
+        "any"
+      ]
     }
   ],
   "remotes": [

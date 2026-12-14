@@ -1,6 +1,6 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
-import { DISCLAIMER, SERVER_NAME, SERVER_VERSION } from "./constants";
+import { DISCLAIMER, METHODOLOGY_URL, ORIGIN, SERVER_NAME, SERVER_VERSION } from "./constants";
 import { TreatmentsWise, type Result } from "./service";
 import { UpstreamError } from "./upstream";
 
@@ -51,6 +51,45 @@ function upstreamFailure(error: unknown) {
         ),
       },
     ],
+  };
+}
+
+function resourceBody(result: Result<unknown>, uri: URL) {
+  const body = result.ok ? result.data : result.error;
+  return {
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "application/json",
+        text: JSON.stringify(body, null, 2),
+      },
+    ],
+  };
+}
+
+function resourceFailure(error: unknown, uri: URL) {
+  const message =
+    error instanceof UpstreamError
+      ? error.message
+      : "The published TreatmentsWise page could not be loaded.";
+  return {
+    contents: [
+      {
+        uri: uri.href,
+        mimeType: "application/json",
+        text: JSON.stringify({ disclaimer: DISCLAIMER, error: "upstream_error", message }, null, 2),
+      },
+    ],
+  };
+}
+
+const PROMPT_RULES =
+  "Quote only facts that the tool results state. If a field is null, say the review does not publish it. Cite the canonical review URL for every provider. Do not give medical advice or recommend a treatment. End with this note: " +
+  DISCLAIMER;
+
+function userPrompt(text: string) {
+  return {
+    messages: [{ role: "user" as const, content: { type: "text" as const, text } }],
   };
 }
 
@@ -179,9 +218,150 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
           }
         },
       );
+
+      server.registerResource(
+        "categories",
+        "treatmentswise://categories",
+        {
+          title: "Treatment categories",
+          description:
+            "TreatmentsWise category hubs (weight loss, ED, testosterone/TRT, hormone replacement, hair loss, blood testing) with the number of published provider reviews in each. Read-only. Informational, not medical advice.",
+          mimeType: "application/json",
+        },
+        async (uri) => {
+          try {
+            return resourceBody(await service.listCategories(), uri);
+          } catch (error) {
+            return resourceFailure(error, uri);
+          }
+        },
+      );
+
+      server.registerResource(
+        "methodology",
+        "treatmentswise://methodology",
+        {
+          title: "Editorial methodology",
+          description:
+            "How TreatmentsWise researches provider reviews, checks prices, handles conflicting sources, and discloses affiliate relationships, taken from the published editorial methodology page.",
+          mimeType: "application/json",
+        },
+        async (uri) => {
+          try {
+            return resourceBody(await service.getMethodology(), uri);
+          } catch (error) {
+            return resourceFailure(error, uri);
+          }
+        },
+      );
+
+      server.registerResource(
+        "about",
+        "treatmentswise://about",
+        {
+          title: "About this server",
+          description:
+            "What this MCP server returns, which tools to call for which question, and the limits of the data. Read-only, no authentication.",
+          mimeType: "text/markdown",
+        },
+        async (uri) => ({
+          contents: [
+            {
+              uri: uri.href,
+              mimeType: "text/markdown",
+              text: [
+                "# TreatmentsWise MCP",
+                "",
+                "Read-only access to commercial facts published on " + ORIGIN + ": prices, billing cycle, cancellation terms, refund policy, and the last-checked date for each provider review.",
+                "",
+                "- list_categories: category hubs and review counts.",
+                "- search_providers: find a published review by name or keyword.",
+                "- get_provider_review: published terms for one review.",
+                "- compare_providers: published terms for two to six reviews side by side.",
+                "- get_methodology: how reviews are researched and how prices are checked (" + METHODOLOGY_URL + ").",
+                "",
+                "Fields a review does not publish are returned as null. Nothing is guessed. " + DISCLAIMER,
+              ].join("\n"),
+            },
+          ],
+        }),
+      );
+
+      server.registerPrompt(
+        "compare-providers",
+        {
+          title: "Compare provider terms",
+          description:
+            "Compare the published prices, billing, cancellation, and refund terms of two to six TreatmentsWise provider reviews.",
+          argsSchema: z.object({
+            providers: z
+              .string()
+              .min(1)
+              .describe('Two to six provider names or slugs, separated by commas, for example "Rugiet, BlueChew".'),
+            category: z
+              .string()
+              .optional()
+              .describe('Optional category such as "ed-treatments" or "hair-loss-treatments".'),
+          }),
+        },
+        ({ providers, category }) =>
+          userPrompt(
+            "Compare these telehealth providers using the TreatmentsWise MCP tools: " +
+              providers +
+              (category ? " (category: " + category + ")" : "") +
+              ". Use search_providers to find each review, then compare_providers. Present a table of price, billing cycle, cancellation terms, refund policy, and last-checked date, with the review link for each. " +
+              PROMPT_RULES,
+          ),
+      );
+
+      server.registerPrompt(
+        "cancellation-and-refund-terms",
+        {
+          title: "Cancellation and refund terms",
+          description:
+            "Summarize how one provider's subscription can be cancelled and what its refund policy says, as published by TreatmentsWise.",
+          argsSchema: z.object({
+            provider: z.string().min(1).describe('Provider name or slug, for example "Ro" or "SiPhox Health".'),
+            category: z
+              .string()
+              .optional()
+              .describe("Optional category slug. Needed when the provider is reviewed in more than one category."),
+          }),
+        },
+        ({ provider, category }) =>
+          userPrompt(
+            "Use get_provider_review for " +
+              provider +
+              (category ? " in category " + category : "") +
+              " and summarize in plain language how to cancel, any stated cutoff, the refund policy, and when the terms were last checked. " +
+              PROMPT_RULES,
+          ),
+      );
+
+      server.registerPrompt(
+        "explore-category",
+        {
+          title: "Explore a treatment category",
+          description:
+            "List the provider reviews TreatmentsWise has published in a category (weight loss, ED, TRT, hormone replacement, hair loss, blood testing) with their published pricing.",
+          argsSchema: z.object({
+            category: z.string().min(1).describe('Category name or slug, for example "weight loss" or "ed-treatments".'),
+          }),
+        },
+        ({ category }) =>
+          userPrompt(
+            "Call list_categories, then search_providers for the " +
+              category +
+              " category. For each review found, call get_provider_review and list the published starting price and billing cycle with the review link. " +
+              PROMPT_RULES,
+          ),
+      );
     },
     {
-      serverInfo: { name: SERVER_NAME, version: SERVER_VERSION },
+      serverInfo: {
+        name: SERVER_NAME,
+        version: SERVER_VERSION,
+      },
       instructions:
         "Use TreatmentsWise tools to quote published provider prices, billing cycles, cancellation terms, and refund policies. If a field is null, say the review does not publish that fact. Do not give medical advice, diagnose, recommend a treatment, or fill in a price the page does not state. Cite the canonical review URL from the tool result. Every result includes this note: " +
         DISCLAIMER,

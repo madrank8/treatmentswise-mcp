@@ -150,6 +150,26 @@ A trimmed `get_provider_review` result for [Ro hair loss](https://treatmentswise
 }
 ```
 
+## Prompts
+
+Three prompts help a client start a fact-only conversation. Each one tells the model to quote only published facts, cite the review URL, avoid medical advice, and end with the disclaimer.
+
+| Prompt | Arguments | Use |
+| --- | --- | --- |
+| compare-providers | providers (comma-separated names or slugs), category (optional) | Compare published prices, billing, cancellation, and refund terms for two to six reviews. |
+| cancellation-and-refund-terms | provider, category (optional) | Summarize how one provider's subscription can be cancelled and what its refund policy says. |
+| explore-category | category | List the reviews published in a category with their published pricing. |
+
+## Resources
+
+| URI | Type | Contents |
+| --- | --- | --- |
+| treatmentswise://categories | application/json | Category hubs and the number of published reviews in each. |
+| treatmentswise://methodology | application/json | The published editorial methodology, price-checking process, and affiliate disclosure links. |
+| treatmentswise://about | text/markdown | What the server returns, which tool answers which question, and the limits of the data. |
+
+The icon is served at https://mcp.treatmentswise.com/icon.png (512 by 512 PNG) and https://mcp.treatmentswise.com/icon.svg.
+
 ## Categories
 
 The hubs below are the ones TreatmentsWise publishes in its own navigation.

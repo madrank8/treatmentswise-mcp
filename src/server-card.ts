@@ -1,5 +1,6 @@
 import {
   FAVICON_URL,
+  ICON_URL,
   PLACEHOLDER_MCP_URL,
   REGISTRY_NAME,
   SERVER_DESCRIPTION,
@@ -31,6 +32,11 @@ export function buildServerCard(mcpUrl: string = PLACEHOLDER_MCP_URL): ServerCar
       source: "github",
     },
     icons: [
+      {
+        src: ICON_URL,
+        mimeType: "image/png",
+        sizes: ["512x512"],
+      },
       {
         src: FAVICON_URL,
         mimeType: "image/svg+xml",
