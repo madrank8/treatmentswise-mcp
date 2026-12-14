@@ -1,0 +1,44 @@
+{
+  "identifier": "treatmentswise",
+  "name": "TreatmentsWise",
+  "version": "1.0.0",
+  "category": "health-wellness",
+  "homepage": "https://treatmentswise.com",
+  "description": "Read-only comparison of provider prices, billing cycles, cancellation terms, and refund policies published on TreatmentsWise reviews. Informational comparison of published provider terms, not medical advice.",
+  "author": "TreatmentsWise",
+  "tags": [
+    "telehealth",
+    "health",
+    "glp-1",
+    "weight-loss",
+    "trt",
+    "hair-loss",
+    "provider-reviews"
+  ],
+  "mcp": {
+    "type": "streamable-http",
+    "url": "https://placeholder.invalid/REPLACE_WITH_DEPLOYED_MCP_URL"
+  },
+  "tools": [
+    {
+      "name": "list_categories",
+      "description": "List TreatmentsWise category hubs and the number of published provider reviews in each."
+    },
+    {
+      "name": "search_providers",
+      "description": "Search the published provider directory by name or keyword and return review URLs."
+    },
+    {
+      "name": "get_provider_review",
+      "description": "Return published prices, billing cycle, cancellation terms, refund policy, and last-checked date for one review."
+    },
+    {
+      "name": "compare_providers",
+      "description": "Compare those published commercial terms across two to six provider reviews."
+    },
+    {
+      "name": "get_methodology",
+      "description": "Return the published editorial methodology, price-checking process, and affiliate disclosure links."
+    }
+  ]
+}

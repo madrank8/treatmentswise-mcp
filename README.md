@@ -1,3 +1,266 @@
-# New repo
+# TreatmentsWise MCP
 
-This repo was created by a Cursor cloud agent.
+A read-only remote [MCP](https://modelcontextprotocol.io) server for [TreatmentsWise](https://treatmentswise.com/), a US comparison site for telehealth programs. It returns prices, billing cycles, cancellation terms, refund policies, and last-checked dates that TreatmentsWise has already published. Empty fields stay empty. It does not give medical advice.
+
+The facts come from the public review pages, for example the [Ro hair loss review](https://treatmentswise.com/hair-loss-treatments/reviews/ro/), the [Rugiet review](https://treatmentswise.com/ed-treatments/reviews/rugiet/), the [Inner Balance review](https://treatmentswise.com/hormone-replacement-therapy/reviews/inner-balance/), and the [SiPhox Health review](https://treatmentswise.com/blood-testing/reviews/siphox-health/). Provider names and review counts come from the [reviews directory](https://treatmentswise.com/reviews/). The WordPress REST routes for the review and program post types require an editor login, so this server does not use them.
+
+## Endpoint
+
+Streamable HTTP, no authentication:
+
+```text
+https://YOUR_DEPLOYMENT.vercel.app/mcp
+```
+
+Until that hostname exists, `server.json` and `lhm.plugin.json` use this placeholder on purpose:
+
+```text
+https://placeholder.invalid/REPLACE_WITH_DEPLOYED_MCP_URL
+```
+
+Replace it after deploy, before any directory submission. The live server card at `/.well-known/mcp/server-card.json` fills in the request origin automatically. Set `MCP_PUBLIC_URL` when a proxy or custom domain should be the advertised URL (origin only, or the full `/mcp` URL).
+
+## Connect
+
+### Cursor
+
+`.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "treatmentswise": {
+      "url": "https://YOUR_DEPLOYMENT.vercel.app/mcp"
+    }
+  }
+}
+```
+
+### Claude Desktop
+
+`claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "treatmentswise": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://YOUR_DEPLOYMENT.vercel.app/mcp"]
+    }
+  }
+}
+```
+
+Claude Desktop builds that speak remote MCP directly can use the URL on its own, with no `mcp-remote` command.
+
+### ChatGPT
+
+Add a custom MCP connector (Developer mode or the app's connector settings) and paste the Streamable HTTP URL. No API key.
+
+### Other clients
+
+Any client that speaks Streamable HTTP can use the URL directly:
+
+```json
+{
+  "mcpServers": {
+    "treatmentswise": {
+      "type": "streamable-http",
+      "url": "https://YOUR_DEPLOYMENT.vercel.app/mcp"
+    }
+  }
+}
+```
+
+Clients that only speak stdio can bridge it:
+
+```json
+{
+  "mcpServers": {
+    "treatmentswise": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://YOUR_DEPLOYMENT.vercel.app/mcp"]
+    }
+  }
+}
+```
+
+## Tools
+
+Every response includes `disclaimer`: “Informational comparison of published provider terms, not medical advice.” A single review also includes `review_url`. If TreatmentsWise did not publish a fact, the field is `null`.
+
+| Tool | What it returns |
+| --- | --- |
+| `list_categories` | The seven category hubs, review counts, and links |
+| `search_providers` | Directory matches for a name or keyword. No prices; call `get_provider_review` next |
+| `get_provider_review` | Published prices, billing cycle, cancellation, refund policy, and last-checked date |
+| `compare_providers` | Those same fields for two to six reviews |
+| `get_methodology` | The published research process and the affiliate disclosure link |
+
+`list_categories` takes no arguments.
+
+```json
+{ "query": "SiPhox", "category": "blood-testing" }
+```
+
+```json
+{ "url": "https://treatmentswise.com/hair-loss-treatments/reviews/ro/" }
+```
+
+Ro, Hims, Hers, and Hone have more than one review. Pass `category` or the review URL. A bare slug returns the matching review URLs instead of guessing.
+
+```json
+{
+  "slug": "ro",
+  "category": "hair-loss-treatments"
+}
+```
+
+```json
+{
+  "slugs": [
+    "hair-loss-treatments/ro",
+    "https://treatmentswise.com/ed-treatments/reviews/rugiet/"
+  ]
+}
+```
+
+`get_methodology` takes no arguments. It quotes the [editorial methodology](https://treatmentswise.com/editorial-methodology/), including [how provider facts are researched](https://treatmentswise.com/editorial-methodology/#provider-facts), [how pricing is checked](https://treatmentswise.com/editorial-methodology/#pricing), and the [advertising disclosure](https://treatmentswise.com/editorial-methodology/#affiliates).
+
+A trimmed `get_provider_review` result for [Ro hair loss](https://treatmentswise.com/hair-loss-treatments/reviews/ro/) looks like this (the live page is the source of truth; dates move when TreatmentsWise rechecks a source):
+
+```json
+{
+  "disclaimer": "Informational comparison of published provider terms, not medical advice.",
+  "review_url": "https://treatmentswise.com/hair-loss-treatments/reviews/ro/",
+  "provider_name": "Ro",
+  "category": {
+    "name": "Hair loss",
+    "hub_url": "https://treatmentswise.com/hair-loss-treatments/"
+  },
+  "billing_cycle": "Finasteride $20/month quarterly, $18 six-month, $16 annual equivalent. ...",
+  "cancellation": "Disable future auto-refills; email care@ro.co for a processing order. ...",
+  "refund_policy": "Ro says shipped orders cannot be canceled or returned ...",
+  "last_checked": "2026-11-22",
+  "prices": [
+    {
+      "section": "Ro Hair Loss costs and what the price covers",
+      "columns": ["Plan or charge", "Published price", "What it means"],
+      "rows": [
+        ["Finasteride", "$20/month quarterly; $18 six-month; $16 annual equivalent", "Longer billing terms change the commitment."]
+      ]
+    }
+  ]
+}
+```
+
+## Categories
+
+The hubs below are the ones TreatmentsWise publishes in its own navigation.
+
+- [Weight loss](https://treatmentswise.com/weight-loss-treatments/) covers programs, medication, and costs. Reviews include [Ro Body](https://treatmentswise.com/weight-loss-treatments/reviews/ro/), [Hers](https://treatmentswise.com/weight-loss-treatments/reviews/hers/), and [Noom](https://treatmentswise.com/weight-loss-treatments/reviews/noom/).
+- [ED treatments](https://treatmentswise.com/ed-treatments/) covers orders and ongoing care. Reviews include [Rugiet](https://treatmentswise.com/ed-treatments/reviews/rugiet/), [BlueChew](https://treatmentswise.com/ed-treatments/reviews/bluechew/), and [Hims](https://treatmentswise.com/ed-treatments/reviews/hims/).
+- [Testosterone / TRT](https://treatmentswise.com/testosterone-replacement-therapy/) covers testing, visits, and follow-up. Reviews include [Maximus](https://treatmentswise.com/testosterone-replacement-therapy/reviews/maximus/) and [PeterMD](https://treatmentswise.com/testosterone-replacement-therapy/reviews/petermd/).
+- [Hormone therapy](https://treatmentswise.com/hormone-replacement-therapy/) covers care options and membership terms. Reviews include [Inner Balance](https://treatmentswise.com/hormone-replacement-therapy/reviews/inner-balance/) and [Winona](https://treatmentswise.com/hormone-replacement-therapy/reviews/winona/).
+- [Hair loss](https://treatmentswise.com/hair-loss-treatments/) covers products, supply, and renewals. Reviews include [Ro](https://treatmentswise.com/hair-loss-treatments/reviews/ro/), [Hims](https://treatmentswise.com/hair-loss-treatments/reviews/hims/), and [Hers](https://treatmentswise.com/hair-loss-treatments/reviews/hers/).
+- [Blood testing](https://treatmentswise.com/blood-testing/) covers panels, collection, and repeat tests. Reviews include [SiPhox Health](https://treatmentswise.com/blood-testing/reviews/siphox-health/) and [Superpower](https://treatmentswise.com/blood-testing/reviews/superpower/).
+- [Advanced wellness](https://treatmentswise.com/advanced-wellness/) covers services and commitments. Reviews include [AgelessRx](https://treatmentswise.com/advanced-wellness/reviews/agelessrx/).
+
+All of them are also listed together on the [provider reviews page](https://treatmentswise.com/reviews/).
+
+## Disclaimer
+
+Informational comparison of published provider terms, not medical advice. TreatmentsWise states the same limit on its [editorial methodology](https://treatmentswise.com/editorial-methodology/) and in the footer of every review: the pages are general information and do not replace a licensed clinician. This server repeats published commercial terms. It does not add a price, a billing rule, or a refund promise that the page left out.
+
+## Develop
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+The local endpoint is `http://127.0.0.1:3000/mcp`.
+
+`npm test` parses fixtures saved from live TreatmentsWise pages (the review article, the reviews directory, the methodology page, and the sitemap). `npm run test:smoke` builds nothing by itself. Run `npm run build` first, then `npm run test:smoke`. The smoke test boots `next start`, lists the tools over Streamable HTTP, and calls `get_provider_review` for Ro hair loss, Rugiet, and SiPhox Health against the live site.
+
+Upstream fetches use an 8 second timeout, at most 3 concurrent requests, one retry on HTTP 429 or 503, and in-memory caching (30 minutes for the directory and sitemap, 6 hours for a review, 12 hours for the methodology page). The server only requests `https://treatmentswise.com`.
+
+## Deploy on Vercel
+
+The app is a Next.js project. Vercel detects it. No environment variables are required for the server to answer.
+
+1. Push the public GitHub repository `madrank8/treatmentswise-mcp` (see below).
+2. In the Vercel account that should host it, import that repository. Framework preset: Next.js. Root directory: the repository root. Build command and output stay on the defaults (`npm run build`). Do not set a custom install if `package-lock.json` is present.
+3. Deploy. The MCP endpoint is `https://<project>.vercel.app/mcp`.
+4. Open `https://<project>.vercel.app/.well-known/mcp/server-card.json` and confirm `remotes[0].url` is that `/mcp` URL.
+5. Replace `https://placeholder.invalid/REPLACE_WITH_DEPLOYED_MCP_URL` in `server.json` and `lhm.plugin.json`, then push. Do that before submitting the server to a directory. This repository does not submit itself anywhere. The deployed `/.well-known/mcp/server-card.json` route already advertises the host that served it, or `MCP_PUBLIC_URL` when that is set.
+
+Optional public URL, if the hostname clients should see is not the `*.vercel.app` host:
+
+```bash
+MCP_PUBLIC_URL=https://mcp.treatmentswise.com
+```
+
+Set that in the Vercel project environment. The server card will advertise `https://mcp.treatmentswise.com/mcp`.
+
+### GitHub
+
+From a checkout of this project, signed in as the GitHub user `madrank8`:
+
+```bash
+gh repo create madrank8/treatmentswise-mcp --public --source=. --remote=github --push
+```
+
+If the GitHub repository already exists empty:
+
+```bash
+git remote add github git@github.com:madrank8/treatmentswise-mcp.git
+git push -u github HEAD:main
+```
+
+The Vercel project should track `main`.
+
+### Serve it on treatmentswise.com
+
+Two ways to put the same deployment on the site's own hostname. Pick one.
+
+**Custom domain (fewer moving parts).** In Vercel, add `mcp.treatmentswise.com`. At the DNS host, point that name at Vercel with the CNAME Vercel shows (usually `cname.vercel-dns.com`). Set `MCP_PUBLIC_URL=https://mcp.treatmentswise.com`. Clients use `https://mcp.treatmentswise.com/mcp`.
+
+**nginx in front of the existing site.** Proxy only the MCP paths to the Vercel hostname, and send Vercel its own `Host`. If `Host` is `treatmentswise.com` while that domain is not attached to the Vercel project, Vercel will not find the app.
+
+```nginx
+# /etc/nginx/sites-available/treatmentswise.conf
+location /mcp {
+    proxy_pass https://YOUR_PROJECT.vercel.app/mcp;
+    proxy_ssl_server_name on;
+    proxy_set_header Host YOUR_PROJECT.vercel.app;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 120s;
+}
+
+location /.well-known/mcp/ {
+    proxy_pass https://YOUR_PROJECT.vercel.app/.well-known/mcp/;
+    proxy_ssl_server_name on;
+    proxy_set_header Host YOUR_PROJECT.vercel.app;
+}
+```
+
+Then set `MCP_PUBLIC_URL=https://treatmentswise.com` so the server card advertises `https://treatmentswise.com/mcp`. Reload nginx and request `https://treatmentswise.com/mcp` with an MCP client.
+
+For a subdomain that nginx terminates, the same `proxy_pass` can sit on `server_name mcp.treatmentswise.com` under `location /mcp`.
+
+## Directory files
+
+These are in the repo for a later submission. Nothing here registers the server for you.
+
+- `server.json` uses the official MCP Registry name `com.treatmentswise/mcp`, `websiteUrl` `https://treatmentswise.com`, and one `streamable-http` remote.
+- `/.well-known/mcp/server-card.json` is the Smithery server card, generated by the app route so the remote URL matches the live host.
+- `lhm.plugin.json` is the LobeHub manifest: identifier `treatmentswise`, category `health-wellness`, homepage `https://treatmentswise.com`.
+
+## License
+
+MIT. Copyright (c) 2026 Madrank Digital.
