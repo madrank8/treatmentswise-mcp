@@ -9,16 +9,12 @@ The facts come from the public review pages, for example the [Ro hair loss revie
 Streamable HTTP, no authentication:
 
 ```text
-https://YOUR_DEPLOYMENT.vercel.app/mcp
+https://mcp.treatmentswise.com/mcp
 ```
 
-Until that hostname exists, `server.json` and `lhm.plugin.json` use this placeholder on purpose:
+The same URL is set in `server.json` and `lhm.plugin.json`. The Vercel fallback URL is `https://treatmentswise-mcp.vercel.app/mcp`.
 
-```text
-https://placeholder.invalid/REPLACE_WITH_DEPLOYED_MCP_URL
-```
-
-Replace it after deploy, before any directory submission. The live server card at `/.well-known/mcp/server-card.json` fills in the request origin automatically. Set `MCP_PUBLIC_URL` when a proxy or custom domain should be the advertised URL (origin only, or the full `/mcp` URL).
+Do not submit to any directory before the listing is approved. The live server card at `/.well-known/mcp/server-card.json` fills in the request origin automatically. Set `MCP_PUBLIC_URL` when a proxy or custom domain should be the advertised URL (origin only, or the full `/mcp` URL).
 
 ## Connect
 
@@ -30,7 +26,7 @@ Replace it after deploy, before any directory submission. The live server card a
 {
   "mcpServers": {
     "treatmentswise": {
-      "url": "https://YOUR_DEPLOYMENT.vercel.app/mcp"
+      "url": "https://mcp.treatmentswise.com/mcp"
     }
   }
 }
@@ -45,7 +41,7 @@ Replace it after deploy, before any directory submission. The live server card a
   "mcpServers": {
     "treatmentswise": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://YOUR_DEPLOYMENT.vercel.app/mcp"]
+      "args": ["-y", "mcp-remote", "https://mcp.treatmentswise.com/mcp"]
     }
   }
 }
@@ -66,7 +62,7 @@ Any client that speaks Streamable HTTP can use the URL directly:
   "mcpServers": {
     "treatmentswise": {
       "type": "streamable-http",
-      "url": "https://YOUR_DEPLOYMENT.vercel.app/mcp"
+      "url": "https://mcp.treatmentswise.com/mcp"
     }
   }
 }
@@ -79,7 +75,7 @@ Clients that only speak stdio can bridge it:
   "mcpServers": {
     "treatmentswise": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://YOUR_DEPLOYMENT.vercel.app/mcp"]
+      "args": ["-y", "mcp-remote", "https://mcp.treatmentswise.com/mcp"]
     }
   }
 }
@@ -194,7 +190,7 @@ The app is a Next.js project. Vercel detects it. No environment variables are re
 2. In the Vercel account that should host it, import that repository. Framework preset: Next.js. Root directory: the repository root. Build command and output stay on the defaults (`npm run build`). Do not set a custom install if `package-lock.json` is present.
 3. Deploy. The MCP endpoint is `https://<project>.vercel.app/mcp`.
 4. Open `https://<project>.vercel.app/.well-known/mcp/server-card.json` and confirm `remotes[0].url` is that `/mcp` URL.
-5. Replace `https://placeholder.invalid/REPLACE_WITH_DEPLOYED_MCP_URL` in `server.json` and `lhm.plugin.json`, then push. Do that before submitting the server to a directory. This repository does not submit itself anywhere. The deployed `/.well-known/mcp/server-card.json` route already advertises the host that served it, or `MCP_PUBLIC_URL` when that is set.
+5. `server.json` and `lhm.plugin.json` point at `https://mcp.treatmentswise.com/mcp`. Do not submit to any directory without approval. This repository does not submit itself anywhere. The deployed `/.well-known/mcp/server-card.json` route already advertises the host that served it, or `MCP_PUBLIC_URL` when that is set.
 
 Optional public URL, if the hostname clients should see is not the `*.vercel.app` host:
 

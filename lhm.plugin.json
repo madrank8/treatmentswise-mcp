@@ -17,7 +17,7 @@
   ],
   "mcp": {
     "type": "streamable-http",
-    "url": "https://placeholder.invalid/REPLACE_WITH_DEPLOYED_MCP_URL"
+    "url": "https://mcp.treatmentswise.com/mcp"
   },
   "tools": [
     {

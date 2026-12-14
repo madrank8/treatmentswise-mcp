@@ -7,7 +7,7 @@ import { buildServerCard } from "../src/server-card";
 const root = path.join(import.meta.dirname, "..");
 
 describe("registry manifests", () => {
-  it("matches the official server.json constraints and marks the remote URL as a placeholder", () => {
+  it("matches the official server.json constraints and points the remote URL at production", () => {
     const server = JSON.parse(readFileSync(path.join(root, "server.json"), "utf8"));
     expect(server.name).toBe("com.treatmentswise/mcp");
     expect(server.name).toMatch(/^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/);
@@ -17,7 +17,7 @@ describe("registry manifests", () => {
     expect(server.remotes).toEqual([
       {
         type: "streamable-http",
-        url: "https://placeholder.invalid/REPLACE_WITH_DEPLOYED_MCP_URL",
+        url: "https://mcp.treatmentswise.com/mcp",
       },
     ]);
     expect(server.repository).toEqual({
@@ -42,7 +42,7 @@ describe("registry manifests", () => {
       "compare_providers",
       "get_methodology",
     ]);
-    expect(plugin.mcp.url).toContain("REPLACE_WITH_DEPLOYED_MCP_URL");
+    expect(plugin.mcp.url).toBe("https://mcp.treatmentswise.com/mcp");
   });
 
   it("builds a Smithery server card for a known deployment origin", () => {
