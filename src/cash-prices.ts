@@ -4,8 +4,11 @@ import { attributionFor, freshness, type Attribution } from "./enrich";
 import type { Result } from "./service";
 
 export const CASH_PRICE_DATA_VERSION = "cpi-v0.5-mcp1";
-export const SOURCE_TYPE_DATASET = "approved_facts_dataset";
-export const CASH_PRICE_NOTE = "Snapshot of TreatmentsWise APPROVED_FACTS (QA-passed v0.5); dataset DOI pending.";
+export const SOURCE_TYPE_DATASET = "cash_price_index_dataset";
+export const CASH_PRICE_LICENSE = "CC BY 4.0";
+export const CASH_PRICE_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
+export const CASH_PRICE_LICENSE_SCOPE =
+  "CC BY 4.0 applies to the dataset rows served by get_cash_prices and /api/v1/cash-prices (US Online Telehealth Cash-Price Index v0.5) and requires attribution: use dataset_attribution or citation. It does not apply to the review-page tools and endpoints.";
 export const SUPPORTED_AREA = "Weight Loss";
 export const DEFAULT_LIMIT = 25;
 export const MAX_LIMIT = 200;
@@ -19,10 +22,20 @@ export interface CashPriceSnapshot {
   data_version: string;
   source_type: string;
   dataset_note: string;
+  license: string;
+  license_url: string;
+  dataset_attribution: string;
+  citation: string;
+  changes_note: string;
+  price_disclaimer: string;
+  withheld: { count: number; retired_record_ids: string[]; held_pending_recheck_record_ids: string[] };
+  provider_notes: Array<{ provider: string; note: string }>;
+  field_notes: Record<string, unknown>;
   snapshot_qa_status: string;
   treatment_areas: string[];
   row_count: number;
   provider_count: number;
+  source_row_count: number;
   columns: string[];
   rows: CashPriceRowData[];
 }
@@ -34,6 +47,13 @@ export type CashPriceRow = { [column: string]: string | boolean | null; stale: b
 export interface CashPrices {
   disclaimer: string;
   attribution: Attribution;
+  price_disclaimer: string;
+  license: string;
+  license_url: string;
+  license_scope: string;
+  dataset_attribution: string;
+  citation: string;
+  changes_note: string;
   source_type: typeof SOURCE_TYPE_DATASET;
   data_version: string;
   dataset_note: string;
@@ -42,8 +62,11 @@ export interface CashPrices {
     version: string;
     treatment_areas: string[];
     rows_in_snapshot: number;
-    qa_status: string;
+    rows_in_source_dataset: number;
+    withheld: CashPriceSnapshot["withheld"];
   };
+  provider_notes: Array<{ provider: string; note: string }>;
+  field_notes: Record<string, unknown>;
   canonical_url: string;
   review_url: null;
   filters: { provider: string | null; area: string };
@@ -53,7 +76,8 @@ export interface CashPrices {
   limit: number;
   returned: number;
   next_offset: number | null;
-  data_as_of: string | null;
+  newest_last_checked_date: string | null;
+  oldest_last_checked_date: string | null;
   stale_rows_in_matches: number;
   available_providers: Array<{ provider: string; rows: number }>;
   rows: CashPriceRow[];
@@ -113,7 +137,14 @@ export function getCashPrices(
     ok: true,
     data: {
       disclaimer: DISCLAIMER,
+      price_disclaimer: data.price_disclaimer,
       attribution: attributionFor(ORIGIN + "/"),
+      license: data.license,
+      license_url: data.license_url,
+      license_scope: CASH_PRICE_LICENSE_SCOPE,
+      dataset_attribution: data.dataset_attribution,
+      citation: data.citation,
+      changes_note: data.changes_note,
       source_type: SOURCE_TYPE_DATASET,
       data_version: data.data_version,
       dataset_note: data.dataset_note,
@@ -122,8 +153,11 @@ export function getCashPrices(
         version: data.dataset_version,
         treatment_areas: data.treatment_areas,
         rows_in_snapshot: data.row_count,
-        qa_status: data.snapshot_qa_status,
+        rows_in_source_dataset: data.source_row_count,
+        withheld: data.withheld,
       },
+      provider_notes: data.provider_notes.filter((n) => matches.some((row) => row.provider === n.provider)),
+      field_notes: data.field_notes,
       canonical_url: ORIGIN + "/",
       review_url: null,
       filters: { provider: provider || null, area: SUPPORTED_AREA },
@@ -133,7 +167,8 @@ export function getCashPrices(
       limit,
       returned: page.length,
       next_offset: next,
-      data_as_of: dates.at(-1) ?? null,
+      newest_last_checked_date: dates.at(-1) ?? null,
+      oldest_last_checked_date: dates[0] ?? null,
       stale_rows_in_matches: matches.filter((row) => freshness(row.last_checked_date || null, now).stale === true).length,
       available_providers: available,
       rows: page,

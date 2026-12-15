@@ -145,6 +145,9 @@ async function main() {
     });
     const priceBody = textOf(prices) as {
       source_type?: string;
+      license?: string;
+      price_disclaimer?: string;
+      field_notes?: unknown;
       data_version?: string;
       returned?: number;
       attribution?: { text?: string };
@@ -153,19 +156,22 @@ async function main() {
     transcript.push({ step: "get_cash_prices", isError: prices.isError, body: priceBody });
     if (
       prices.isError ||
-      priceBody.source_type !== "approved_facts_dataset" ||
+      priceBody.source_type !== "cash_price_index_dataset" ||
       priceBody.data_version !== "cpi-v0.5-mcp1" ||
+      priceBody.license !== "CC BY 4.0" ||
+      !priceBody.price_disclaimer ||
+      !priceBody.field_notes ||
       priceBody.attribution?.text !== "Data by TreatmentsWise" ||
       priceBody.returned !== 3 ||
       !priceBody.rows?.every((row) => row.source_url && typeof row.stale === "boolean")
     ) {
       throw new Error("get_cash_prices returned an unexpected shape");
     }
-    const retired = ["TW-CPI-0200", "TW-CPI-0201", "TW-CPI-0202", "TW-CPI-0204", "TW-CPI-0205"];
+    const retired = ["TW-CPI-0186", "TW-CPI-0200", "TW-CPI-0201", "TW-CPI-0202", "TW-CPI-0204", "TW-CPI-0205"];
     const all = await client.callTool({ name: "get_cash_prices", arguments: { provider: "WeightWatchers", limit: 50 } });
     const allRows = (textOf(all) as { rows?: Array<{ record_id?: string }> }).rows ?? [];
     if (allRows.some((row) => retired.includes(row.record_id ?? ""))) {
-      throw new Error("A retired WeightWatchers row is being served");
+      throw new Error("A retired or held WeightWatchers row is being served");
     }
 
     await client.close();

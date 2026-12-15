@@ -2,17 +2,122 @@
  "dataset": "US Online Telehealth Cash-Price Index",
  "dataset_version": "0.5",
  "data_version": "cpi-v0.5-mcp1",
- "source_type": "approved_facts_dataset",
- "dataset_note": "Snapshot of TreatmentsWise APPROVED_FACTS (QA-passed v0.5); dataset DOI pending.",
- "snapshot_qa_status": "PENDING_FACT_QA_CONFIRMATION",
+ "source_type": "cash_price_index_dataset",
+ "dataset_note": "Snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (235 of 241 rows; 5 retired WeightWatchers rows withheld, 1 held pending re-check). Fact-QA reviewed; dataset DOI pending.",
+ "license": "CC BY 4.0",
+ "license_url": "https://creativecommons.org/licenses/by/4.0/",
+ "dataset_attribution": "TreatmentsWise (Madrank Digital). (2026). US Online Telehealth Cash-Price Index (Version 0.5).",
+ "citation": "TreatmentsWise (Madrank Digital). (2026). US Online Telehealth Cash-Price Index (Version 0.5) [Data set]. License: CC BY 4.0. DOI: pending (not yet issued).",
+ "changes_note": "6 of 241 rows withheld (5 retired WeightWatchers rows; 1 WeightWatchers row held pending re-check); per-row stale field added at request time; all other values verbatim.",
+ "price_disclaimer": "Advertised cash prices as recorded on each row's last_checked_date. Prices and promotions may have changed. Not a quote or offer, and insurance is not reflected. Confirm on the provider's site. calculated_total values are TreatmentsWise calculations, not provider-advertised prices. Do not add a restatement or partial-overlap row to the row it repeats. Not medical advice; not a ranking.",
+ "withheld": {
+  "count": 6,
+  "retired_record_ids": [
+   "TW-CPI-0200",
+   "TW-CPI-0201",
+   "TW-CPI-0202",
+   "TW-CPI-0204",
+   "TW-CPI-0205"
+  ],
+  "held_pending_recheck_record_ids": [
+   "TW-CPI-0186"
+  ]
+ },
+ "provider_notes": [
+  {
+   "provider": "WeightWatchers Clinic",
+   "note": "WeightWatchers Clinic Med+ membership pricing is pending re-check; no current Med+ fee row is served."
+  }
+ ],
+ "field_notes": {
+  "source": "Definitions are copied from the codebook of US Online Telehealth Cash-Price Index v0.5. A public codebook URL will be added once the dataset is deposited.",
+  "conflict": {
+   "definition": "Whether the source fact recorded a conflict",
+   "how_filled": "As recorded on the source fact (typically `YES` or `NO`). `conflict=NO` next to a filled `conflicting_value` means the source ranked one recorded wording above another. The published price follows the higher-ranked wording, and `conflicting_value` holds the other recorded wording; the source did not record that other wording as withdrawn. In this extract that pattern appears on TW-CPI-0208, TW-CPI-0224, TW-CPI-0238, and TW-CPI-0242.",
+   "if_missing": "May be blank if the source did not use the field"
+  },
+  "conflicting_value": {
+   "definition": "Conflicting figure or wording, if recorded",
+   "how_filled": "Copied from the source fact, with internal identifiers removed. When `conflict=NO`, this is the other recorded wording the source ranked lower; it was not recorded as withdrawn.",
+   "if_missing": "May be blank"
+  },
+  "conflict_no_with_conflicting_value_record_ids": [
+   "TW-CPI-0208",
+   "TW-CPI-0224",
+   "TW-CPI-0238",
+   "TW-CPI-0242"
+  ],
+  "content_scope": {
+   "definition": "Scope of the recorded wording",
+   "how_filled": "`standard` or `limited`. Limited rows should be used only within the recorded wording.",
+   "if_missing": "Never blank"
+  },
+  "calculated_total": {
+   "definition": "A total already recorded in the compilation, not a provider-advertised single price",
+   "how_filled": "Copied from the recorded wording when the source fact is a calculated self-pay total, or from a TreatmentsWise-calculated figure recorded in the source notes of an advertised row. **Never recomputed.**",
+   "if_missing": "Blank when the row is not a calculated total"
+  },
+  "is_calculated": {
+   "definition": "Whether `calculated_total` is in use",
+   "how_filled": "`yes` or `no`. Most `yes` rows are compilation self-pay totals with a blank advertised price. A `yes` row may also keep a provider-advertised price in `advertised_cash_price` when `calculated_total` holds a TreatmentsWise-calculated figure that was recorded in the source notes (see the flag below).",
+   "if_missing": "Never blank"
+  },
+  "is_restatement": {
+   "definition": "Whether this row is a footnote, framing, or plan-options fact that repeats a membership price already stated on another current row",
+   "how_filled": "`yes` or `no`",
+   "if_missing": "Never blank"
+  },
+  "restates_record_id": {
+   "definition": "The public `record_id` of the membership-price row being restated",
+   "how_filled": "Filled only when `is_restatement=yes`. **Do not sum this row with that membership row**, or the membership price will be counted twice.",
+   "if_missing": "Blank when `is_restatement=no`"
+  },
+  "restatement_rows_served": [
+   "TW-CPI-0018",
+   "TW-CPI-0045",
+   "TW-CPI-0219",
+   "TW-CPI-0233",
+   "TW-CPI-0259"
+  ],
+  "restatement_rows_note": "5 restatement rows are served; the codebook lists six. 0200→0202 not served (retired).",
+  "partial_overlap_rows_served": [
+   "TW-CPI-0220",
+   "TW-CPI-0225",
+   "TW-CPI-0243"
+  ],
+  "do_not_double_count": "The restatement row may be the source of qualifying language such as “if prescribed” and “no prescription guarantee”, or it may restate plan-length options. The membership-fee row is the price record. **Do not sum a restatement row with the row in `restates_record_id`.**",
+  "flags": {
+   "advertised_statement_has_no_currency_amount": "`advertised_cash_price` is the recorded wording but contains no `$` amount",
+   "billing_period_unresolved": "No billing-period phrase was present on this fact’s plan name or advertised wording",
+   "calculated_total_not_recomputed": "The row is a calculated self-pay total; the figure was copied, not recomputed",
+   "cancellation_fee_row_included": "Cancellation appointment-fee schedule included",
+   "conflict_recorded_on_source_fact": "The source fact recorded a conflict",
+   "content_scope_limited": "The source fact is limited in scope; use only within the recorded wording",
+   "historical_expired_promo_2026-04-15": "Recorded wording includes a promotional price that ended on 2026-04-15",
+   "intro_fee_billing_period_from_field_and_value_only": "An introductory or first-month fee; billing period was taken only from the plan name and advertised wording, not from evidence about a later recurring price",
+   "medications_offered_listed_cash_price_included": "Listed medication cash-price fact included as a cost-structure row",
+   "membership_vs_medication_cost_unresolved": "This fact does not itself state whether membership and medication are separate",
+   "no_advertised_cash_price_insurance_eligibility_by_format": "The fact describes insurance eligibility by product format and does not state a cash price; the statement is in `fact_statement`",
+   "partial_amount_overlap_do_not_double_count": "A cost-structure row (billing or medication-inclusion) whose dollar amounts overlap a same-provider current advertised price, but are not the same set as a membership-price row. Do not add the overlapping amounts together.",
+   "price_type_effective_monthly_do_not_treat_as_confirmed_monthly_bill": "`price_type` is EFFECTIVE_MONTHLY (often a prepaid plan shown as a monthly equivalent)",
+   "restatement_of_membership_price_do_not_double_count": "This footnote, framing, or plan-options row repeats a membership price already recorded on `restates_record_id`. Do not add the two amounts together.",
+   "stale_last_checked": "`last_checked_date` is 2026-09-24, the oldest check date in this extract",
+   "states_mentioned_in_notes_or_evidence_not_copied_as_a_state_list": "State language appeared only in notes or evidence, not copied into `states`",
+   "states_mentioned_without_enumerated_list": "The fact mentions “state” but does not list jurisdictions",
+   "treatmentswise_calculation_not_provider_advertised": "`calculated_total` holds a TreatmentsWise-calculated figure (not a provider-advertised total). The advertised cash price, if present, is the provider wording; the calculated figures are not a price the provider published."
+  }
+ },
+ "snapshot_qa_status": "FACT_QA_FIX_APPLIED_PENDING_RECONFIRMATION",
  "treatment_areas": [
   "Weight Loss"
  ],
  "source_csv_sha256": "c847a7169a493362ac6b9618f9014405d00a83f1c9b46673468d46d049ddad4c",
+ "codebook_sha256": "b78de223a9c16a0a81c0fd9b8631e907ea1de1d006d126c58d8f90055ac124b8",
  "source_row_count": 241,
- "row_count": 236,
+ "row_count": 235,
  "provider_count": 16,
  "excluded_record_ids": [
+  "TW-CPI-0186",
   "TW-CPI-0200",
   "TW-CPI-0201",
   "TW-CPI-0202",
@@ -6767,36 +6872,6 @@
    "conflicting_source": "",
    "flag": "advertised_statement_has_no_currency_amount;billing_period_unresolved;stale_last_checked",
    "price_type": "ADDITIONAL_FEE",
-   "medication_class": "NOT_APPLICABLE",
-   "plan_product": "MEDICATION_PLAN"
-  },
-  {
-   "record_id": "TW-CPI-0186",
-   "provider": "WeightWatchers Clinic",
-   "treatment_area": "Weight Loss",
-   "plan": "Membership auto-renewal",
-   "fact_statement": "Plans auto-renew for another 12-month or 6-month period at the same monthly rate unless canceled",
-   "advertised_cash_price": "",
-   "calculated_total": "",
-   "is_calculated": "no",
-   "is_restatement": "no",
-   "restates_record_id": "",
-   "billing_period": "auto-renewal",
-   "membership_vs_medication_cost": "",
-   "inclusions": "",
-   "price_qualifiers": "",
-   "states": "",
-   "source_url": "https://www.weightwatchers.com/us/clinic",
-   "last_checked_date": "2026-09-24",
-   "promotion_expiry": "",
-   "price_status": "current",
-   "verified": "yes",
-   "content_scope": "standard",
-   "conflict": "NO",
-   "conflicting_value": "",
-   "conflicting_source": "",
-   "flag": "membership_vs_medication_cost_unresolved;stale_last_checked",
-   "price_type": "NOT_APPLICABLE",
    "medication_class": "NOT_APPLICABLE",
    "plan_product": "MEDICATION_PLAN"
   },
