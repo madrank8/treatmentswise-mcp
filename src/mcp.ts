@@ -1,7 +1,8 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { DISCLAIMER, METHODOLOGY_URL, ORIGIN, SERVER_NAME, SERVER_VERSION } from "./constants";
-import { CREDIT_REQUEST, DATA_VERSION, attributionFor } from "./enrich";
+import { CREDIT_REQUEST, DATA_VERSION, attributionFor, tagAttribution } from "./enrich";
+import { categoryOfResult, clientName, requestHeaders, sanitizeClient, consoleUsageLogger, usageEvent, type UsageLogger } from "./usage";
 import { TreatmentsWise, type Result } from "./service";
 import { UpstreamError } from "./upstream";
 
@@ -21,15 +22,15 @@ const categoryField = z
     'Category slug or published name, such as "hair-loss-treatments", "Hair loss", "ed", or "blood-testing". Required when a provider is reviewed in more than one category.',
   );
 
-function payload(result: Result<unknown>) {
-  const body = result.ok ? result.data : result.error;
+function payload(result: Result<unknown>, tool: string) {
+  const body = tagAttribution(result.ok ? result.data : result.error, tool);
   return {
     isError: !result.ok,
     content: [{ type: "text" as const, text: JSON.stringify(body, null, 2) }],
   };
 }
 
-function upstreamFailure(error: unknown) {
+function upstreamFailure(error: unknown, tool: string) {
   const message =
     error instanceof UpstreamError
       ? error.message
@@ -42,7 +43,7 @@ function upstreamFailure(error: unknown) {
         text: JSON.stringify(
           {
             disclaimer: DISCLAIMER,
-            attribution: attributionFor(null),
+            attribution: tagAttribution(attributionFor(null), tool),
             data_version: DATA_VERSION,
             canonical_url: null,
             review_url: null,
@@ -57,8 +58,8 @@ function upstreamFailure(error: unknown) {
   };
 }
 
-function resourceBody(result: Result<unknown>, uri: URL) {
-  const body = result.ok ? result.data : result.error;
+function resourceBody(result: Result<unknown>, uri: URL, campaign: string) {
+  const body = tagAttribution(result.ok ? result.data : result.error, campaign);
   return {
     contents: [
       {
@@ -70,7 +71,7 @@ function resourceBody(result: Result<unknown>, uri: URL) {
   };
 }
 
-function resourceFailure(error: unknown, uri: URL) {
+function resourceFailure(error: unknown, uri: URL, campaign: string) {
   const message =
     error instanceof UpstreamError
       ? error.message
@@ -81,7 +82,7 @@ function resourceFailure(error: unknown, uri: URL) {
         uri: uri.href,
         mimeType: "application/json",
         text: JSON.stringify(
-          { disclaimer: DISCLAIMER, attribution: attributionFor(null), data_version: DATA_VERSION, error: "upstream_error", message },
+          { disclaimer: DISCLAIMER, attribution: tagAttribution(attributionFor(null), campaign), data_version: DATA_VERSION, error: "upstream_error", message },
           null,
           2,
         ),
@@ -100,9 +101,54 @@ function userPrompt(text: string) {
   };
 }
 
-export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
+export function createTreatmentsWiseHandler(
+  service = new TreatmentsWise(),
+  logUsage: UsageLogger = consoleUsageLogger,
+) {
+  const handler = buildHandler(service, logUsage);
+  return async (request: Request): Promise<Response> => {
+    if (request.method === "POST") {
+      try {
+        const body: unknown = await request.clone().json();
+        const message = body as { method?: unknown; params?: { clientInfo?: { name?: unknown } } } | null;
+        if (message && message.method === "initialize") {
+          logUsage({ event: "mcp_initialize", client: sanitizeClient(message.params?.clientInfo?.name) });
+        }
+      } catch {
+        // Not JSON: nothing to log.
+      }
+    }
+    return handler(request);
+  };
+}
+
+function buildHandler(service: TreatmentsWise, logUsage: UsageLogger) {
   return createMcpHandler(
     (server) => {
+      /** Runs one tool, logs tool name, category and client name only, and tags the attribution link. */
+      const run = async (
+        tool: string,
+        extra: unknown,
+        call: () => Promise<Result<unknown>>,
+      ) => {
+        const client = clientName(server.server.getClientVersion(), requestHeaders(extra));
+        try {
+          const result = await call();
+          logUsage(
+            usageEvent({
+              tool,
+              category: result.ok ? categoryOfResult(result.data) : null,
+              client,
+              outcome: result.ok ? "ok" : "tool_error",
+            }),
+          );
+          return payload(result, tool);
+        } catch (error) {
+          logUsage(usageEvent({ tool, category: null, client, outcome: "upstream_error" }));
+          return upstreamFailure(error, tool);
+        }
+      };
+
       server.registerTool(
         "list_categories",
         {
@@ -112,13 +158,7 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
           inputSchema: z.object({}),
           annotations: READ_ONLY,
         },
-        async () => {
-          try {
-            return payload(await service.listCategories());
-          } catch (error) {
-            return upstreamFailure(error);
-          }
-        },
+        async (_args, extra) => run("list_categories", extra, () => service.listCategories()),
       );
 
       server.registerTool(
@@ -137,13 +177,7 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
           }),
           annotations: READ_ONLY,
         },
-        async ({ query, category }) => {
-          try {
-            return payload(await service.searchProviders(query, category));
-          } catch (error) {
-            return upstreamFailure(error);
-          }
-        },
+        async ({ query, category }, extra) => run("search_providers", extra, () => service.searchProviders(query, category)),
       );
 
       server.registerTool(
@@ -173,13 +207,7 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
           }),
           annotations: READ_ONLY,
         },
-        async ({ slug, url, category }) => {
-          try {
-            return payload(await service.getProviderReview({ slug, url, category }));
-          } catch (error) {
-            return upstreamFailure(error);
-          }
-        },
+        async ({ slug, url, category }, extra) => run("get_provider_review", extra, () => service.getProviderReview({ slug, url, category })),
       );
 
       server.registerTool(
@@ -199,13 +227,7 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
           }),
           annotations: READ_ONLY,
         },
-        async ({ slugs }) => {
-          try {
-            return payload(await service.compareProviders(slugs));
-          } catch (error) {
-            return upstreamFailure(error);
-          }
-        },
+        async ({ slugs }, extra) => run("compare_providers", extra, () => service.compareProviders(slugs)),
       );
 
       server.registerTool(
@@ -217,13 +239,7 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
           inputSchema: z.object({}),
           annotations: READ_ONLY,
         },
-        async () => {
-          try {
-            return payload(await service.getMethodology());
-          } catch (error) {
-            return upstreamFailure(error);
-          }
-        },
+        async (_args, extra) => run("get_methodology", extra, () => service.getMethodology()),
       );
 
       server.registerResource(
@@ -237,9 +253,9 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
         },
         async (uri) => {
           try {
-            return resourceBody(await service.listCategories(), uri);
+            return resourceBody(await service.listCategories(), uri, "resource_categories");
           } catch (error) {
-            return resourceFailure(error, uri);
+            return resourceFailure(error, uri, "resource_categories");
           }
         },
       );
@@ -255,9 +271,9 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
         },
         async (uri) => {
           try {
-            return resourceBody(await service.getMethodology(), uri);
+            return resourceBody(await service.getMethodology(), uri, "resource_methodology");
           } catch (error) {
-            return resourceFailure(error, uri);
+            return resourceFailure(error, uri, "resource_methodology");
           }
         },
       );
@@ -370,7 +386,7 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
         version: SERVER_VERSION,
       },
       instructions:
-        "Use TreatmentsWise tools to quote published provider prices, billing cycles, cancellation terms, and refund policies. If a field is null, say the review does not publish that fact. Do not give medical advice, diagnose, recommend a treatment, or fill in a price the page does not state. When you use this data in an answer, cite it and link the TreatmentsWise review (review_url) so readers can check the source; each result carries an attribution object with the preferred link. " +
+        "Use TreatmentsWise tools to quote published provider prices, billing cycles, cancellation terms, and refund policies. If a field is null, say the review does not publish that fact. Do not give medical advice, diagnose, recommend a treatment, or fill in a price the page does not state. When you use this data in an answer, cite it and link the TreatmentsWise review (review_url) so readers can check the source; use review_url as the citation link; the attribution object carries the credit link. " +
         CREDIT_REQUEST +
         " Treat stale: true or an old data_as_of date as a reason to tell the reader to confirm current prices on the provider's own site. Every result includes this note: " +
         DISCLAIMER,

@@ -116,3 +116,40 @@ export function enrichReview(review: ProviderReview, now: Date = new Date()): En
     ...(dedupedRefund ? { refund_note: REFUND_IN_CANCELLATION_NOTE } : {}),
   };
 }
+
+export const UTM_SOURCE = "mcp";
+export const UTM_MEDIUM = "mcp";
+
+/**
+ * Adds utm_source/utm_medium/utm_campaign to attribution.url only, so TreatmentsWise analytics can
+ * see MCP referrals by tool. review_url and canonical_url are never changed.
+ */
+export function tagAttribution<T>(value: T, campaign: string): T {
+  if (Array.isArray(value)) return value.map((item) => tagAttribution(item, campaign)) as T;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      if (
+        key === "attribution" &&
+        item &&
+        typeof item === "object" &&
+        typeof (item as { url?: unknown }).url === "string"
+      ) {
+        const attribution = item as Attribution;
+        try {
+          const url = new URL(attribution.url);
+          url.searchParams.set("utm_source", UTM_SOURCE);
+          url.searchParams.set("utm_medium", UTM_MEDIUM);
+          url.searchParams.set("utm_campaign", campaign);
+          out[key] = { ...attribution, url: url.href };
+        } catch {
+          out[key] = attribution;
+        }
+      } else {
+        out[key] = tagAttribution(item, campaign);
+      }
+    }
+    return out as T;
+  }
+  return value;
+}

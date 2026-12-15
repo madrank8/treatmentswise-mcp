@@ -173,6 +173,12 @@ Every tool result (and error) carries an `attribution` object. Credit is a polit
 - Provider support email addresses and phone numbers are removed from responses.
 - When a review publishes refund terms together with cancellation terms, they appear once, in `cancellation_terms`. `refund_policy` is then `null` and `refund_note` points to `cancellation_terms`.
 
+## Usage measurement
+
+- The `attribution.url` link carries `utm_source=mcp&utm_medium=mcp&utm_campaign=<tool name>` so TreatmentsWise analytics can count visits that came from this server. `review_url` and `canonical_url` are never tagged, so citations stay clean. Resource reads use `resource_categories` and `resource_methodology`.
+- The server writes one log line per tool call with only the tool name, the category (taken from the result, never from what the caller typed), the client app name and the outcome, plus one line per `initialize` with the client name. It does not log IP addresses, search text or any user data. Client names are reduced to a short plain token; when a tool call arrives without `initialize` (the server is stateless), the User-Agent's first word is used.
+- Vercel keeps its own standard request logs on top of this.
+
 ## Prompts
 
 Three prompts help a client start a fact-only conversation. Each one tells the model to quote only published facts, cite the review URL, avoid medical advice, and end with the disclaimer.
