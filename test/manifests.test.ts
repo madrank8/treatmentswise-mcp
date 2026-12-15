@@ -26,7 +26,7 @@ describe("registry manifests", () => {
     });
   });
 
-  it("publishes a LobeHub manifest with the health-wellness category and the five tools", () => {
+  it("publishes a LobeHub manifest with the health-wellness category and the six tools", () => {
     const plugin = JSON.parse(readFileSync(path.join(root, "lhm.plugin.json"), "utf8"));
     expect(plugin.identifier).toBe("treatmentswise");
     expect(plugin.name).toBe("TreatmentsWise");
@@ -52,6 +52,7 @@ describe("registry manifests", () => {
       "get_provider_review",
       "compare_providers",
       "get_methodology",
+      "get_cash_prices",
     ]);
     expect(plugin.cloudEndpoint).toBe("https://mcp.treatmentswise.com/mcp");
   });

@@ -1,0 +1,27 @@
+[
+ {
+  "record_id": "TW-CPI-0200",
+  "af_sheet_row": 181,
+  "reason": "retired_superseded_2026-11-30"
+ },
+ {
+  "record_id": "TW-CPI-0201",
+  "af_sheet_row": 182,
+  "reason": "retired_superseded_2026-11-30"
+ },
+ {
+  "record_id": "TW-CPI-0202",
+  "af_sheet_row": 506,
+  "reason": "retired_superseded_2026-11-30"
+ },
+ {
+  "record_id": "TW-CPI-0204",
+  "af_sheet_row": 508,
+  "reason": "held_out_embeds_retired_price_pending_qa"
+ },
+ {
+  "record_id": "TW-CPI-0205",
+  "af_sheet_row": 509,
+  "reason": "retired_superseded_2026-12-02"
+ }
+]

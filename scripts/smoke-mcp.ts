@@ -16,6 +16,7 @@ function startServer(): ChildProcess {
     {
       cwd: new URL("..", import.meta.url),
       stdio: ["ignore", "pipe", "pipe"],
+      detached: true,
     },
   );
 }
@@ -92,6 +93,7 @@ async function main() {
     const names = listed.tools.map((tool) => tool.name).sort();
     const expected = [
       "compare_providers",
+      "get_cash_prices",
       "get_methodology",
       "get_provider_review",
       "list_categories",
@@ -137,10 +139,43 @@ async function main() {
       }
     }
 
+    const prices = await client.callTool({
+      name: "get_cash_prices",
+      arguments: { provider: "DudeMeds", limit: 3 },
+    });
+    const priceBody = textOf(prices) as {
+      source_type?: string;
+      data_version?: string;
+      returned?: number;
+      attribution?: { text?: string };
+      rows?: Array<{ source_url?: string; stale?: boolean | null; record_id?: string }>;
+    };
+    transcript.push({ step: "get_cash_prices", isError: prices.isError, body: priceBody });
+    if (
+      prices.isError ||
+      priceBody.source_type !== "approved_facts_dataset" ||
+      priceBody.data_version !== "cpi-v0.5-mcp1" ||
+      priceBody.attribution?.text !== "Data by TreatmentsWise" ||
+      priceBody.returned !== 3 ||
+      !priceBody.rows?.every((row) => row.source_url && typeof row.stale === "boolean")
+    ) {
+      throw new Error("get_cash_prices returned an unexpected shape");
+    }
+    const retired = ["TW-CPI-0200", "TW-CPI-0201", "TW-CPI-0202", "TW-CPI-0204", "TW-CPI-0205"];
+    const all = await client.callTool({ name: "get_cash_prices", arguments: { provider: "WeightWatchers", limit: 50 } });
+    const allRows = (textOf(all) as { rows?: Array<{ record_id?: string }> }).rows ?? [];
+    if (allRows.some((row) => retired.includes(row.record_id ?? ""))) {
+      throw new Error("A retired WeightWatchers row is being served");
+    }
+
     await client.close();
     console.log(JSON.stringify(transcript, null, 2));
   } finally {
-    child.kill("SIGTERM");
+    try {
+      if (child.pid) process.kill(-child.pid, "SIGTERM");
+    } catch {
+      child.kill("SIGTERM");
+    }
     child.stdout?.destroy();
     child.stderr?.destroy();
     child.unref();

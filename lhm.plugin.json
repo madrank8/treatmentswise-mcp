@@ -110,6 +110,39 @@
         "properties": {},
         "$schema": "https://json-schema.org/draft/2020-12/schema"
       }
+    },
+    {
+      "name": "get_cash_prices",
+      "description": "Advertised US telehealth cash prices from a snapshot of TreatmentsWise APPROVED_FACTS (QA-passed Cash-Price Index v0.5). Weight loss only for now: ED and other areas are not available yet. Filter by provider or area. Rows are alphabetical, not a ranking. Each row keeps the source qualifiers verbatim, its source_url, last_checked_date and a stale flag; blank fields mean the fact is not published. Read-only, not medical advice. Dataset DOI pending.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Provider name, for example \"DudeMeds\". Omit to list all."
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Treatment area. Only \"weight loss\" is available now."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Rows to return, default 25, at most 50."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Rows to skip, for paging."
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema"
+      }
     }
   ],
   "cloudEndpoint": "https://mcp.treatmentswise.com/mcp",

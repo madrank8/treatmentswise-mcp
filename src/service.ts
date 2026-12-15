@@ -20,6 +20,7 @@ import {
   type Attribution,
   type EnrichedReview,
 } from "./enrich";
+import { getCashPrices, type CashPrices } from "./cash-prices";
 import { parseDirectory } from "./parse-directory";
 import { parseMethodology, type MethodologyPage } from "./parse-methodology";
 import { parseReviewHtml } from "./parse-review";
@@ -297,6 +298,16 @@ export class TreatmentsWise {
         reviews: loaded.flatMap((item) => (item.ok ? [item.data] : [])),
       },
     };
+  }
+
+  /** Approved-facts price rows from the bundled Cash-Price Index snapshot. No upstream fetch. */
+  async getCashPrices(input: {
+    provider?: string;
+    area?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<Result<CashPrices>> {
+    return getCashPrices(input, this.now());
   }
 
   async getMethodology(): Promise<Result<MethodologyPage>> {

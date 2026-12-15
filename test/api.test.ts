@@ -216,7 +216,7 @@ describe("license note and OpenAPI", () => {
     const doc = await res.json();
     expect(doc.openapi).toBe("3.1.0");
     expect(Object.keys(doc.paths).sort()).toEqual(
-      ["/categories", "/license", "/methodology", "/openapi.json", "/providers", "/providers/{category}/{slug}"].sort(),
+      ["/cash-prices", "/categories", "/license", "/methodology", "/openapi.json", "/providers", "/providers/{category}/{slug}"].sort(),
     );
     const text = JSON.stringify(openApiDocument());
     for (const match of text.matchAll(/#\/components\/schemas\/(\w+)/g)) {
