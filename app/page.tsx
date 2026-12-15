@@ -1,4 +1,4 @@
-import { DISCLAIMER } from "@/src/constants";
+import { DISCLAIMER, PRIVACY_NOTE_DRAFT } from "@/src/constants";
 
 const hubs = [
   ["Weight loss", "https://treatmentswise.com/weight-loss-treatments/"],
@@ -66,6 +66,7 @@ export default function HomePage() {
         A machine-readable description of this server is at{" "}
         <a href="/.well-known/mcp/server-card.json">/.well-known/mcp/server-card.json</a>.
       </p>
+      <p className="privacy-note">{PRIVACY_NOTE_DRAFT}</p>
       <footer>
         <p>
           Reviews live on TreatmentsWise, including{" "}

@@ -38,3 +38,10 @@ export const METHODOLOGY_TTL_MS = 12 * 60 * 60 * 1000;
 
 export const UPSTREAM_TIMEOUT_MS = 8_000;
 export const UPSTREAM_CONCURRENCY = 3;
+
+/**
+ * DRAFT for Levi's approval. Shown on the landing page in this preview branch only.
+ * Do not release to production until Levi has approved the exact wording.
+ */
+export const PRIVACY_NOTE_DRAFT =
+  "Usage note: this server logs only the tool called, the category and the client app name, never queries, IP addresses or personal data; our host, Vercel, keeps its own standard request logs.";
