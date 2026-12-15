@@ -66,6 +66,10 @@ export default function HomePage() {
         A machine-readable description of this server is at{" "}
         <a href="/.well-known/mcp/server-card.json">/.well-known/mcp/server-card.json</a>.
       </p>
+      <p>
+        Prefer plain JSON? The same data is available over read-only GET endpoints, described at{" "}
+        <a href="/api/v1/openapi.json">/api/v1/openapi.json</a>.
+      </p>
       <p className="privacy-note">{PRIVACY_NOTE_DRAFT}</p>
       <footer>
         <p>

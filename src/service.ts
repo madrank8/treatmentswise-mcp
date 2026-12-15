@@ -52,6 +52,21 @@ export interface CategoryList {
   categories: CategorySummary[];
 }
 
+export interface ProviderList {
+  disclaimer: string;
+  attribution: Attribution;
+  source_type: typeof SOURCE_TYPE_DIRECTORY;
+  data_version: string;
+  canonical_url: string;
+  review_url: null;
+  query: string | null;
+  category: string | null;
+  /** Always alphabetical by provider name. This list is not a ranking. */
+  sort: "provider_name";
+  count: number;
+  providers: SearchHit[];
+}
+
 export interface SearchHit {
   source_type: typeof SOURCE_TYPE_REVIEW;
   provider_name: string;
@@ -206,6 +221,44 @@ export class TreatmentsWise {
         category: category?.name ?? null,
         match_count: results.length,
         results,
+      },
+    };
+  }
+
+  /** Directory listing for the REST API: optional name/keyword filter, optional category, alphabetical. */
+  async listProviders(query?: string, categoryInput?: string): Promise<Result<ProviderList>> {
+    const category = categoryInput ? findCategory(categoryInput) : undefined;
+    if (categoryInput && !category) {
+      return failure(
+        "unknown_category",
+        "No TreatmentsWise category matches \"" + categoryInput + "\". Use the categories endpoint for the published hubs.",
+        { canonical_url: REVIEWS_INDEX, review_url: null },
+      );
+    }
+    const catalog = await this.catalog();
+    const q = query?.trim() ?? "";
+    const providers = catalog
+      .filter((entry) => !category || entry.category.slug === category.slug)
+      .filter((entry) => q.length === 0 || matchesQuery(entry, q))
+      .sort(
+        (a, b) =>
+          a.provider_name.localeCompare(b.provider_name) || a.category.slug.localeCompare(b.category.slug),
+      )
+      .map((entry) => this.toHit(entry));
+    return {
+      ok: true,
+      data: {
+        disclaimer: DISCLAIMER,
+        attribution: attributionFor(category?.reviews_url ?? REVIEWS_INDEX),
+        source_type: SOURCE_TYPE_DIRECTORY,
+        data_version: DATA_VERSION,
+        canonical_url: category?.reviews_url ?? REVIEWS_INDEX,
+        review_url: null,
+        query: q.length > 0 ? q : null,
+        category: category?.name ?? null,
+        sort: "provider_name",
+        count: providers.length,
+        providers,
       },
     };
   }

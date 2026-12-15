@@ -1,0 +1,243 @@
+import { DISCLAIMER, ORIGIN, SERVER_VERSION } from "./constants";
+import { CREDIT_REQUEST, DATA_VERSION, attributionFor } from "./enrich";
+
+export const API_BASE = "https://mcp.treatmentswise.com/api/v1";
+
+/** Credit note for API users. Credit is a polite request, never a condition of use. */
+export function licenseNote() {
+  return {
+    disclaimer: DISCLAIMER,
+    attribution: attributionFor(ORIGIN + "/"),
+    source_type: "published_site_page",
+    data_version: DATA_VERSION,
+    canonical_url: ORIGIN + "/",
+    review_url: null,
+    credit_text: "Data by TreatmentsWise (" + ORIGIN + "/)",
+    credit_request: CREDIT_REQUEST,
+    credit_is_optional: true,
+    notes: [
+      "Credit is a request, not a condition of use. Link to the TreatmentsWise review (review_url) when you quote a provider's terms.",
+      "You may style the link however your site requires, including rel attributes. TreatmentsWise does not ask for any particular rel value.",
+      "Facts come from published TreatmentsWise review pages and are dated by data_as_of. Check stale and data_as_of before you show a price, and confirm current prices on the provider's own site.",
+      "This API asserts no open data license for its responses. The separate open dataset, the US Online Telehealth Cash-Price Index, is licensed CC BY 4.0 where it is published.",
+      "Not medical advice. Lists are alphabetical and are not rankings.",
+    ],
+  };
+}
+
+const ref = (name: string) => ({ $ref: "#/components/schemas/" + name });
+const nullableString = { type: ["string", "null"] };
+
+const errorResponses = {
+  "400": { description: "Bad request, for example an unknown category.", content: { "application/json": { schema: ref("ApiError") } } },
+  "404": { description: "No published review matches.", content: { "application/json": { schema: ref("ApiError") } } },
+  "409": { description: "More than one review matches; use the category and slug.", content: { "application/json": { schema: ref("ApiError") } } },
+  "429": {
+    description: "Too many requests from one client to one server instance. Retry after the Retry-After delay.",
+    headers: { "Retry-After": { schema: { type: "integer" } } },
+    content: { "application/json": { schema: ref("ApiError") } },
+  },
+  "502": { description: "The published TreatmentsWise page could not be loaded.", content: { "application/json": { schema: ref("ApiError") } } },
+};
+
+const okHeaders = {
+  ETag: { description: "Weak validator. Send it back in If-None-Match to get a 304.", schema: { type: "string" } },
+  "Cache-Control": { schema: { type: "string" } },
+  "RateLimit-Limit": { schema: { type: "integer" } },
+  "RateLimit-Remaining": { schema: { type: "integer" } },
+};
+
+function get(operationId: string, summary: string, description: string, schema: string, parameters: unknown[] = []) {
+  return {
+    get: {
+      operationId,
+      tags: [operationId === "getLicense" ? "meta" : "reviews"],
+      summary,
+      description,
+      parameters,
+      responses: {
+        "200": { description: "OK", headers: okHeaders, content: { "application/json": { schema: ref(schema) } } },
+        "304": { description: "Not modified (If-None-Match matched)." },
+        ...errorResponses,
+      },
+    },
+  };
+}
+
+export function openApiDocument() {
+  return {
+    openapi: "3.1.0",
+    info: {
+      title: "TreatmentsWise published terms API",
+      version: SERVER_VERSION,
+      summary: "Read-only JSON for prices, billing, cancellation and refund terms published in TreatmentsWise reviews.",
+      description:
+        "Informational comparison of published provider terms, not medical advice. Every response carries an attribution object (Data by TreatmentsWise). " +
+        CREDIT_REQUEST +
+        " Credit is optional. Lists are alphabetical and are not rankings. Fields a review does not publish are null. Responses are cached at the edge for several minutes, so data_as_of and stale can lag by that long.",
+      contact: { name: "TreatmentsWise", url: ORIGIN + "/contact/" },
+    },
+    servers: [{ url: API_BASE }],
+    security: [],
+    tags: [
+      { name: "reviews", description: "Published provider terms and directory." },
+      { name: "meta", description: "License note and API description." },
+    ],
+    paths: {
+      "/categories": get(
+        "listCategories",
+        "List treatment categories",
+        "Category hubs with the number of published provider reviews in each. No prices.",
+        "CategoryList",
+      ),
+      "/providers": get(
+        "listProviders",
+        "List published provider reviews",
+        "Alphabetical list of provider reviews, optionally filtered by category and by a name or keyword. Returns review links only; call the provider endpoint for terms. The list is not a ranking.",
+        "ProviderList",
+        [
+          { name: "category", in: "query", required: false, schema: { type: "string", maxLength: 80 }, description: "Category slug or name, for example ed-treatments or Weight loss." },
+          { name: "q", in: "query", required: false, schema: { type: "string", maxLength: 120 }, description: "Provider name or keyword." },
+        ],
+      ),
+      "/providers/{category}/{slug}": get(
+        "getProviderTerms",
+        "Get one provider's published terms",
+        "Price tables, billing cycle, cancellation terms, refund policy and last-checked date exactly as published in one review. Missing facts are null. ED reviews carry a note that they are not yet in the approved Cash-Price Index dataset.",
+        "ProviderReview",
+        [
+          { name: "category", in: "path", required: true, schema: { type: "string", maxLength: 80 }, description: "Category slug, for example ed-treatments." },
+          { name: "slug", in: "path", required: true, schema: { type: "string", pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$", maxLength: 120 }, description: "Provider slug, for example rugiet." },
+        ],
+      ),
+      "/methodology": get(
+        "getMethodology",
+        "Get the editorial methodology",
+        "How TreatmentsWise researches reviews, checks prices and discloses affiliate relationships.",
+        "Methodology",
+      ),
+      "/license": get("getLicense", "Credit and usage note", "How to credit TreatmentsWise. Credit is a polite request, never a condition.", "LicenseNote"),
+      "/openapi.json": {
+        get: { operationId: "getOpenApi", summary: "This OpenAPI 3.1 document", tags: ["meta"], responses: { "200": { description: "OpenAPI document", content: { "application/json": { schema: { type: "object" } } } }, "429": errorResponses["429"] } },
+      },
+    },
+    components: {
+      schemas: {
+        Attribution: {
+          type: "object",
+          required: ["text", "url", "credit_request"],
+          properties: {
+            text: { type: "string", const: "Data by TreatmentsWise" },
+            url: { type: "string", format: "uri", description: "treatmentswise.com link with utm_source=api&utm_medium=api&utm_campaign=api_<endpoint>. review_url stays untagged." },
+            credit_request: { type: "string", const: CREDIT_REQUEST },
+          },
+        },
+        Common: {
+          type: "object",
+          required: ["disclaimer", "attribution", "data_version"],
+          properties: {
+            disclaimer: { type: "string", const: DISCLAIMER },
+            attribution: ref("Attribution"),
+            data_version: { type: "string", examples: [DATA_VERSION] },
+            source_type: { type: "string", enum: ["published_review_page", "published_review_directory", "published_site_page"] },
+            canonical_url: { type: ["string", "null"], format: "uri" },
+            review_url: { type: ["string", "null"], format: "uri" },
+          },
+        },
+        ApiError: {
+          allOf: [
+            ref("Common"),
+            { type: "object", required: ["error", "message"], properties: { error: { type: "string" }, message: { type: "string" }, matches: { type: "array", items: { type: "object" } } } },
+          ],
+        },
+        CategoryList: {
+          allOf: [
+            ref("Common"),
+            {
+              type: "object",
+              properties: {
+                site: { type: "string" },
+                categories: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string" },
+                      slug: { type: "string" },
+                      description: { type: "string" },
+                      hub_url: { type: "string", format: "uri" },
+                      reviews_url: { type: "string", format: "uri" },
+                      review_count: { type: "integer" },
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+        ProviderHit: {
+          type: "object",
+          properties: {
+            source_type: { type: "string", const: "published_review_page" },
+            provider_name: { type: "string" },
+            program: nullableString,
+            slug: { type: "string" },
+            category: { type: "object" },
+            review_url: { type: "string", format: "uri" },
+            sitemap_lastmod: nullableString,
+          },
+        },
+        ProviderList: {
+          allOf: [
+            ref("Common"),
+            {
+              type: "object",
+              properties: {
+                query: nullableString,
+                category: nullableString,
+                sort: { type: "string", const: "provider_name", description: "Always alphabetical. Not a ranking." },
+                count: { type: "integer" },
+                providers: { type: "array", items: ref("ProviderHit") },
+              },
+            },
+          ],
+        },
+        ProviderReview: {
+          allOf: [
+            ref("Common"),
+            {
+              type: "object",
+              properties: {
+                provider_name: { type: "string" },
+                program: nullableString,
+                title: nullableString,
+                category: { type: "object" },
+                prices: { type: ["array", "null"], items: { type: "object", properties: { section: nullableString, columns: { type: "array", items: { type: "string" } }, rows: { type: "array", items: { type: "array", items: { type: "string" } } } } } },
+                billing_cycle: nullableString,
+                cancellation: nullableString,
+                cancellation_terms: nullableString,
+                refund_policy: { ...nullableString, description: "Null when refund terms are published inside cancellation_terms; see refund_note." },
+                refund_note: { type: "string" },
+                last_checked: nullableString,
+                last_checked_statement: nullableString,
+                data_as_of: { ...nullableString, description: "The review's last-checked date." },
+                stale: { type: ["boolean", "null"], description: "True when data_as_of is more than 30 days old." },
+                note: { type: "string", description: "Present on ED reviews: not yet in the approved Cash-Price Index dataset." },
+                program_facts: { type: "array", items: { type: "object" } },
+                sources: { type: ["array", "null"], items: { type: "object" } },
+                offer_note: nullableString,
+              },
+            },
+          ],
+        },
+        Methodology: { allOf: [ref("Common"), { type: "object", additionalProperties: true }] },
+        LicenseNote: {
+          allOf: [
+            ref("Common"),
+            { type: "object", properties: { credit_text: { type: "string" }, credit_request: { type: "string" }, credit_is_optional: { type: "boolean" }, notes: { type: "array", items: { type: "string" } } } },
+          ],
+        },
+      },
+    },
+  };
+}
