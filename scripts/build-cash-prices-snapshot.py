@@ -87,22 +87,37 @@ for r in rows:
     else:
         kept.append(r)
 
-# Dependents: a served row whose live note reuses (SUPERSEDES/REUSES=AFnn;...) or mentions a held AF row is held too.
+# Dependents: a served row is held too when its live Notes, Conflicting Value (K) or Supporting Evidence (G)
+# reference a held AF row ("SUPERSEDES/REUSES=AF195;AF203/AF208", "$39 first month (AF46)", "AF 97 ..."), or when it restates
+# a row that is withheld. Repeated until no new rows are caught.
+AF_REF = re.compile(r"\bAF\s?#?(\d+)")
 held_af = RECHECK_CHANGED | RECHECK_GONE | RECHECK_CONFLICT
+dependent_detail = []
+af_refs_checked = 0
 changed = True
 while changed:
     changed = False
+    af_refs_checked = 0
     for r in list(kept):
         af = af_by_record[r["record_id"]]
-        note = live_by_af[af]["notes"]
-        refs = set()
-        for m in re.finditer(r"(?:SUPERSEDES/REUSES|REUSES|SUPERSEDES)=([^|]*)", note):
-            refs |= {int(x) for x in re.findall(r"\d+", m.group(1))}
-        refs |= {int(x) for x in re.findall(r"\bAF[ _]?(\d+)", note)}
-        hit = (refs & held_af) - {af}
-        if hit or r["restates_record_id"] in {e["record_id"] for e in excluded}:
+        live_row = live_by_af[af]
+        found = {}
+        for col in ("notes", "conflicting_value", "supporting_evidence"):
+            text = live_row.get(col, "")
+            refs = {int(x) for x in AF_REF.findall(text)}
+            if col == "notes":
+                for m in re.finditer(r"(?:SUPERSEDES/REUSES|REUSES|SUPERSEDES)=([^|]*)", text):
+                    refs |= {int(x) for x in re.findall(r"\d+", m.group(1))}
+            refs.discard(af)
+            if refs:
+                af_refs_checked += 1
+            hit = refs & held_af
+            if hit:
+                found[col] = sorted(hit)
+        if found or r["restates_record_id"] in {e["record_id"] for e in excluded}:
             kept.remove(r)
             excluded.append({"record_id": r["record_id"], "af_sheet_row": af, "reason": "pending_recheck_dependent_2026-12-15"})
+            dependent_detail.append({"record_id": r["record_id"], "af_sheet_row": af, "references_held_af_rows": found})
             held_af.add(af)
             changed = True
 dependents = [e["record_id"] for e in excluded if e["reason"] == "pending_recheck_dependent_2026-12-15"]
@@ -188,10 +203,17 @@ held_ids = held_wwr + [h["record_id"] for h in held_recheck]
 withheld = len(excluded)
 held_providers = sorted({by_id[h["record_id"]]["provider"] for h in held_recheck})
 moved_records = sorted(r["record_id"] for r in rows if af_by_record[r["record_id"]] in RECHECK_SOURCE_MOVED)
-row_notes = [
-    {"record_id": r["record_id"], "note": "Same price re-verified 2026-12-15 at a new URL (" + moved_url[af_by_record[r["record_id"]]] + "); row served unchanged."}
-    for r in sorted(rows, key=lambda r: r["record_id"]) if af_by_record[r["record_id"]] in RECHECK_SOURCE_MOVED
-]
+GONE_CARD_NOTE = "The $1,899 Zepbound card named in conflicting_value was not found on the 2026-12-15 re-check; that row (TW-CPI-0017) is withheld pending sheet updates."
+row_note_text = {}
+for r in rows:
+    if af_by_record[r["record_id"]] in RECHECK_SOURCE_MOVED:
+        row_note_text[r["record_id"]] = "Same price re-verified 2026-12-15 at a new URL (" + moved_url[af_by_record[r["record_id"]]] + "); row served unchanged."
+# Hers Zepbound Vial (0011) and KwikPen (0012): their conflicting_value names the $1,899 card (TW-CPI-0017, GONE).
+assert "TW-CPI-0017" in {e["record_id"] for e in excluded}
+for rid in ("TW-CPI-0011", "TW-CPI-0012"):
+    assert "$1,899" in by_id[rid]["conflicting_value"] and rid in kept_ids
+    row_note_text[rid] = (row_note_text[rid] + " " if rid in row_note_text else "") + GONE_CARD_NOTE
+row_notes = [{"record_id": rid, "note": row_note_text[rid]} for rid in sorted(row_note_text)]
 dataset_note = ("Snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (%d of %d rows; %d retired WeightWatchers rows withheld, %d rows held pending re-check). Fact-QA reviewed; dataset DOI pending."
                 % (len(kept), len(rows), len(retired_ids), len(held_ids)))
 
@@ -222,7 +244,7 @@ snapshot = {
     ],
     "row_notes": row_notes,
     "field_notes": field_notes,
-    "snapshot_qa_status": "FACT_QA_FIX_APPLIED_PENDING_RECONFIRMATION",
+    "snapshot_qa_status": "FACT_QA_RE-REVIEW_FIX_APPLIED_PENDING_NARROW_CONFIRM",
     "treatment_areas": ["Weight Loss"],
     "source_csv_sha256": sha256(main_csv),
     "codebook_sha256": sha256(codebook_md),
@@ -249,7 +271,9 @@ json.dump({
     "af_600_601_in_snapshot": False,
     "recheck_changeset_sha256": sha256(changeset_csv),
     "recheck_rows_held": len(held_recheck),
-    "recheck_dependents_held": dependents,
+    "recheck_dependents_held": dependent_detail,
+    "dependency_scan_columns": "live Notes, Conflicting Value (K), Supporting Evidence (G); regex \\bAF\\s?#?(\\d+) plus SUPERSEDES/REUSES lists",
+    "served_rows_with_af_references_checked": af_refs_checked,
     "recheck_source_moved_served_unchanged": moved_records,
 }, open(out_json.replace(".json", ".build-check.json"), "w"), indent=1)
 print(len(rows), "->", len(kept), "rows;", len(providers), "providers; excluded:", [e["record_id"] + ":" + e["reason"] for e in excluded])

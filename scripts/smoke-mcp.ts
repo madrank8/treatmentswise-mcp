@@ -150,7 +150,7 @@ async function main() {
       field_notes?: unknown;
       data_version?: string;
       returned?: number;
-      attribution?: { text?: string };
+      attribution?: { text?: string; credit_request?: string };
       rows?: Array<{ source_url?: string; stale?: boolean | null; record_id?: string }>;
     };
     transcript.push({ step: "get_cash_prices", isError: prices.isError, body: priceBody });
@@ -162,6 +162,7 @@ async function main() {
       !priceBody.price_disclaimer ||
       !priceBody.field_notes ||
       priceBody.attribution?.text !== "Data by TreatmentsWise" ||
+      priceBody.attribution?.credit_request !== "Attribution required under CC BY 4.0: use dataset_attribution or citation." ||
       priceBody.returned !== 3 ||
       !priceBody.rows?.every((row) => row.source_url && typeof row.stale === "boolean")
     ) {
@@ -172,7 +173,7 @@ async function main() {
       "TW-CPI-0206", "TW-CPI-0083", "TW-CPI-0084", "TW-CPI-0085", "TW-CPI-0086", "TW-CPI-0032",
       "TW-CPI-0065", "TW-CPI-0066", "TW-CPI-0067", "TW-CPI-0068", "TW-CPI-0062", "TW-CPI-0063",
       "TW-CPI-0064", "TW-CPI-0036", "TW-CPI-0009", "TW-CPI-0044", "TW-CPI-0017", "TW-CPI-0049",
-      "TW-CPI-0005", "TW-CPI-0060", "TW-CPI-0078",
+      "TW-CPI-0005", "TW-CPI-0060", "TW-CPI-0078", "TW-CPI-0103",
     ];
     const served: string[] = [];
     for (let offset = 0; offset < 400; offset += 50) {
@@ -181,8 +182,8 @@ async function main() {
       served.push(...rows.map((row) => row.record_id ?? ""));
       if (rows.length < 50) break;
     }
-    if (served.length !== 214 || new Set(served).size !== 214) {
-      throw new Error("Expected 214 distinct cash-price rows, got " + served.length);
+    if (served.length !== 213 || new Set(served).size !== 213) {
+      throw new Error("Expected 213 distinct cash-price rows, got " + served.length);
     }
     if (served.some((id) => withheld.includes(id))) {
       throw new Error("A retired or held row is being served");

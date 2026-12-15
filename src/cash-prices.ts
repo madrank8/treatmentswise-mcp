@@ -5,6 +5,7 @@ import type { Result } from "./service";
 
 export const CASH_PRICE_DATA_VERSION = "cpi-v0.5-mcp1";
 export const SOURCE_TYPE_DATASET = "cash_price_index_dataset";
+export const CASH_PRICE_CREDIT_REQUEST = "Attribution required under CC BY 4.0: use dataset_attribution or citation.";
 export const CASH_PRICE_LICENSE = "CC BY 4.0";
 export const CASH_PRICE_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
 export const CASH_PRICE_LICENSE_SCOPE =
@@ -115,7 +116,7 @@ export function getCashPrices(
   if (input.area && !["weightloss", "weightlosstreatments"].includes(norm(input.area))) {
     return failure(
       "area_not_available",
-      'Only "weight loss" cash prices are in the approved dataset so far. ED and other areas are not available yet.',
+      'Only weight-loss cash prices are in the Cash-Price Index snapshot so far. ED and other areas are not available yet.',
     );
   }
   const limit = Math.min(MAX_LIMIT, Math.max(1, Math.floor(input.limit ?? DEFAULT_LIMIT)));
@@ -145,7 +146,7 @@ export function getCashPrices(
     data: {
       disclaimer: DISCLAIMER,
       price_disclaimer: data.price_disclaimer,
-      attribution: attributionFor(ORIGIN + "/"),
+      attribution: { ...attributionFor(ORIGIN + "/"), credit_request: CASH_PRICE_CREDIT_REQUEST },
       license: data.license,
       license_url: data.license_url,
       license_scope: CASH_PRICE_LICENSE_SCOPE,

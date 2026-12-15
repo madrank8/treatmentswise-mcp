@@ -3,15 +3,15 @@
  "dataset_version": "0.5",
  "data_version": "cpi-v0.5-mcp1",
  "source_type": "cash_price_index_dataset",
- "dataset_note": "Snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (214 of 241 rows; 5 retired WeightWatchers rows withheld, 22 rows held pending re-check). Fact-QA reviewed; dataset DOI pending.",
+ "dataset_note": "Snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (213 of 241 rows; 5 retired WeightWatchers rows withheld, 23 rows held pending re-check). Fact-QA reviewed; dataset DOI pending.",
  "license": "CC BY 4.0",
  "license_url": "https://creativecommons.org/licenses/by/4.0/",
  "dataset_attribution": "TreatmentsWise (Madrank Digital). (2026). US Online Telehealth Cash-Price Index (Version 0.5).",
  "citation": "TreatmentsWise (Madrank Digital). (2026). US Online Telehealth Cash-Price Index (Version 0.5) [Data set]. License: CC BY 4.0. DOI: pending (not yet issued).",
- "changes_note": "27 of 241 rows withheld (5 retired WeightWatchers rows; 22 rows held pending re-check, see withheld.held_pending_recheck); per-row stale field added at request time; all other values verbatim.",
+ "changes_note": "28 of 241 rows withheld (5 retired WeightWatchers rows; 23 rows held pending re-check, see withheld.held_pending_recheck); per-row stale field added at request time; all other values verbatim.",
  "price_disclaimer": "Advertised cash prices as recorded on each row's last_checked_date. Prices and promotions may have changed. Not a quote or offer, and insurance is not reflected. Confirm on the provider's site. calculated_total values are TreatmentsWise calculations, not provider-advertised prices. Do not add a restatement or partial-overlap row to the row it repeats. Not medical advice; not a ranking.",
  "withheld": {
-  "count": 27,
+  "count": 28,
   "retired_record_ids": [
    "TW-CPI-0200",
    "TW-CPI-0201",
@@ -41,6 +41,7 @@
    "TW-CPI-0084",
    "TW-CPI-0085",
    "TW-CPI-0086",
+   "TW-CPI-0103",
    "TW-CPI-0206"
   ],
   "held_pending_recheck": [
@@ -129,6 +130,10 @@
     "reason": "pending_recheck_changed_2026-12-15"
    },
    {
+    "record_id": "TW-CPI-0103",
+    "reason": "pending_recheck_dependent_2026-12-15"
+   },
+   {
     "record_id": "TW-CPI-0206",
     "reason": "pending_recheck_changed_2026-12-15"
    }
@@ -159,7 +164,11 @@
  "row_notes": [
   {
    "record_id": "TW-CPI-0011",
-   "note": "Same price re-verified 2026-12-15 at a new URL (https://www.forhers.com/shop/wl-start-zepbound-vial-fmp); row served unchanged."
+   "note": "Same price re-verified 2026-12-15 at a new URL (https://www.forhers.com/shop/wl-start-zepbound-vial-fmp); row served unchanged. The $1,899 Zepbound card named in conflicting_value was not found on the 2026-12-15 re-check; that row (TW-CPI-0017) is withheld pending sheet updates."
+  },
+  {
+   "record_id": "TW-CPI-0012",
+   "note": "The $1,899 Zepbound card named in conflicting_value was not found on the 2026-12-15 re-check; that row (TW-CPI-0017) is withheld pending sheet updates."
   },
   {
    "record_id": "TW-CPI-0038",
@@ -248,14 +257,14 @@
    "treatmentswise_calculation_not_provider_advertised": "`calculated_total` holds a TreatmentsWise-calculated figure (not a provider-advertised total). The advertised cash price, if present, is the provider wording; the calculated figures are not a price the provider published."
   }
  },
- "snapshot_qa_status": "FACT_QA_FIX_APPLIED_PENDING_RECONFIRMATION",
+ "snapshot_qa_status": "FACT_QA_RE-REVIEW_FIX_APPLIED_PENDING_NARROW_CONFIRM",
  "treatment_areas": [
   "Weight Loss"
  ],
  "source_csv_sha256": "c847a7169a493362ac6b9618f9014405d00a83f1c9b46673468d46d049ddad4c",
  "codebook_sha256": "b78de223a9c16a0a81c0fd9b8631e907ea1de1d006d126c58d8f90055ac124b8",
  "source_row_count": 241,
- "row_count": 214,
+ "row_count": 213,
  "provider_count": 16,
  "excluded_record_ids": [
   "TW-CPI-0005",
@@ -278,6 +287,7 @@
   "TW-CPI-0084",
   "TW-CPI-0085",
   "TW-CPI-0086",
+  "TW-CPI-0103",
   "TW-CPI-0186",
   "TW-CPI-0200",
   "TW-CPI-0201",
@@ -3464,36 +3474,6 @@
    "conflicting_source": "",
    "flag": "membership_vs_medication_cost_unresolved",
    "price_type": "STANDARD_RECURRING",
-   "medication_class": "NOT_APPLICABLE",
-   "plan_product": "STANDARD_MEMBERSHIP"
-  },
-  {
-   "record_id": "TW-CPI-0103",
-   "provider": "Mochi Health",
-   "treatment_area": "Weight Loss",
-   "plan": "Health membership intro offer",
-   "fact_statement": "First month free ($79 off) on the 1-month plan — limited time, new users only",
-   "advertised_cash_price": "First month free ($79 off) on the 1-month plan — limited time, new users only",
-   "calculated_total": "",
-   "is_calculated": "no",
-   "is_restatement": "no",
-   "restates_record_id": "",
-   "billing_period": "First month",
-   "membership_vs_medication_cost": "",
-   "inclusions": "",
-   "price_qualifiers": "No end date stated",
-   "states": "",
-   "source_url": "https://joinmochi.com/medications/zepbound",
-   "last_checked_date": "2026-11-20",
-   "promotion_expiry": "",
-   "price_status": "current",
-   "verified": "yes",
-   "content_scope": "standard",
-   "conflict": "YES",
-   "conflicting_value": "$39 first month",
-   "conflicting_source": "https://joinmochi.com/weight-loss",
-   "flag": "membership_vs_medication_cost_unresolved;conflict_recorded_on_source_fact",
-   "price_type": "INTRO_PROMO",
    "medication_class": "NOT_APPLICABLE",
    "plan_product": "STANDARD_MEMBERSHIP"
   },

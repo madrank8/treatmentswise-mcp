@@ -1,9 +1,9 @@
 {
  "checked": "no served row has SUPERSEDED in its live-sheet note and every served row is APPROVED",
- "live_sheet_read_at_utc": "2026-12-15T13:28:15.352Z",
- "live_export_sha256": "f5964f62ea5ecd67597d95c5ba7f1c951f28311c8e66c693f52eefab72ae058e",
+ "live_sheet_read_at_utc": "2026-12-15T13:45:28.741Z",
+ "live_export_sha256": "9ee4c4a65d802914756a62d7a33f226fca5b13cedee190741e1576ad7e2d7dce",
  "live_export_rows": 600,
- "served_rows_checked": 214,
+ "served_rows_checked": 213,
  "served_rows_failing": 0,
  "retired_af_rows_confirmed_superseded_in_live_notes": [
   181,
@@ -16,8 +16,20 @@
  ],
  "af_600_601_in_snapshot": false,
  "recheck_changeset_sha256": "becc6fcdd1d0361282b5d1baac31ae72cfae960cfa6579cae331496e9fa23a13",
- "recheck_rows_held": 21,
- "recheck_dependents_held": [],
+ "recheck_rows_held": 22,
+ "recheck_dependents_held": [
+  {
+   "record_id": "TW-CPI-0103",
+   "af_sheet_row": 488,
+   "references_held_af_rows": {
+    "conflicting_value": [
+     46
+    ]
+   }
+  }
+ ],
+ "dependency_scan_columns": "live Notes, Conflicting Value (K), Supporting Evidence (G); regex \\bAF\\s?#?(\\d+) plus SUPERSEDES/REUSES lists",
+ "served_rows_with_af_references_checked": 88,
  "recheck_source_moved_served_unchanged": [
   "TW-CPI-0011",
   "TW-CPI-0038",

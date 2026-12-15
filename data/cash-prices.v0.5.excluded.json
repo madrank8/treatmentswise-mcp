@@ -100,6 +100,11 @@
   "reason": "pending_recheck_changed_2026-12-15"
  },
  {
+  "record_id": "TW-CPI-0103",
+  "af_sheet_row": 488,
+  "reason": "pending_recheck_dependent_2026-12-15"
+ },
+ {
   "record_id": "TW-CPI-0186",
   "af_sheet_row": 149,
   "reason": "held_pending_recheck_2026-12-15"
