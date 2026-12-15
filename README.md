@@ -179,6 +179,23 @@ Every tool result (and error) carries an `attribution` object. Credit is a polit
 - The server writes one log line per tool call with only the tool name, the category (taken from the result, never from what the caller typed), the client app name and the outcome, plus one line per `initialize` with the client name. It does not log IP addresses, search text or any user data. Client names are reduced to a short plain token; when a tool call arrives without `initialize` (the server is stateless), the User-Agent's first word is used.
 - Vercel keeps its own standard request logs on top of this.
 
+## REST/JSON API (v1)
+
+Read-only GET endpoints over the same data and code as the MCP tools. No key. CORS allows GET from any origin.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/v1/categories` | Category hubs and review counts |
+| `GET /api/v1/providers?category=&q=` | Alphabetical list of published reviews, filtered by category slug/name and name or keyword. Not a ranking |
+| `GET /api/v1/providers/{category}/{slug}` | One review's published terms: prices, billing, cancellation, refund, last checked |
+| `GET /api/v1/methodology` | The published editorial methodology |
+| `GET /api/v1/license` | How to credit TreatmentsWise (a polite request, never a condition) |
+| `GET /api/v1/openapi.json` | OpenAPI 3.1 description |
+
+Every response has the same `attribution`, `data_as_of`, `stale`, `data_version` and `source_type` fields as the MCP tools, the ED-review note, and no provider emails or phone numbers. `attribution.url` is tagged `utm_source=api&utm_medium=api&utm_campaign=api_<endpoint>`; `review_url` is not.
+
+Caching and limits: responses carry an `ETag` (send `If-None-Match` for a 304) and `Cache-Control: public, max-age=60, s-maxage=...`, so most repeat requests are served from the CDN. Each function instance also applies a best-effort limit of 120 requests per minute per client (hashed in memory, never logged) and answers 429 with `Retry-After`. This is not a global limit; see the pull request for the trade-offs. API calls that reach the function are logged as `{event: "api_call", endpoint, category, client, outcome}` only.
+
 ## Prompts
 
 Three prompts help a client start a fact-only conversation. Each one tells the model to quote only published facts, cite the review URL, avoid medical advice, and end with the disclaimer.

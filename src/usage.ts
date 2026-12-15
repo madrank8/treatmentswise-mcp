@@ -15,7 +15,16 @@ export interface InitializeEvent {
   client: string;
 }
 
-export type UsageLogger = (event: UsageEvent | InitializeEvent) => void;
+/** One REST API call that reached the function (CDN-cached hits never get here). */
+export interface ApiCallEvent {
+  event: "api_call";
+  endpoint: string;
+  category: string | null;
+  client: string;
+  outcome: "ok" | "client_error" | "not_found" | "upstream_error" | "rate_limited";
+}
+
+export type UsageLogger = (event: UsageEvent | InitializeEvent | ApiCallEvent) => void;
 
 export const consoleUsageLogger: UsageLogger = (event) => {
   console.log(JSON.stringify(event));
