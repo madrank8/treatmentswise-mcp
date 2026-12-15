@@ -3,7 +3,11 @@
 
 Usage:
   build-cash-prices-snapshot.py <dataset_main.csv> <record_id_to_af_row.csv> <codebook.md> \
-      <CITATION.txt> <live_sheet_notes.json> <out.json>
+      <CITATION.txt> <live_sheet_notes.json> <AF_CHANGESET.csv> <out.json>
+
+<AF_CHANGESET.csv> is the Provider Researcher's 2026-12-15 re-check (job TW-DB-REFRESH-002). Rows it classes
+CHANGED, GONE or CONFLICT are held (not served) until Levi approves the sheet writes. Any served row whose live note
+reuses a held AF row is held too.
 
 Values are copied verbatim from the CSV: nothing is recomputed, reworded or filled in.
 Only whole rows are removed, and only the ones listed below.
@@ -28,7 +32,7 @@ HELD_PENDING_RECHECK_AF_ROWS = {149}
 # Expired promos still awaiting a re-check. They are not in dataset v0.5, and must not be added.
 NOT_ADDED_AF_ROWS = {600, 601}
 
-main_csv, map_csv, codebook_md, citation_txt, live_json, out_json = sys.argv[1:7]
+main_csv, map_csv, codebook_md, citation_txt, live_json, changeset_csv, out_json = sys.argv[1:8]
 
 def sha256(path):
     with open(path, "rb") as f:
@@ -39,7 +43,29 @@ af_by_record = {r["record_id"]: int(r["af_sheet_row"]) for r in csv.DictReader(o
 live = json.load(open(live_json, encoding="utf-8"))
 live_by_af = {r["af_row"]: r for r in live["rows"]}
 
+# Re-check 2026-12-15 (TW-DB-REFRESH-002). The lists are asserted against the changeset classes below.
+RECHECK_CHANGED = {532, 76, 77, 78, 79, 101, 600, 601, 51, 52, 53, 54}
+RECHECK_GONE = {48, 49, 50, 110, 204, 118, 212, 127, 199}
+RECHECK_CONFLICT = {46, 71}
+# Same price at a new URL: still served unchanged, with a note.
+RECHECK_SOURCE_MOVED = {38, 112, 206}
+changeset = list(csv.DictReader(open(changeset_csv, encoding="utf-8", newline="")))
+cls = {}
+for c in changeset:
+    cls.setdefault(c["classification"], set()).add(int(c["af_row"]))
+assert cls.get("CHANGED") == RECHECK_CHANGED, cls.get("CHANGED")
+assert cls.get("GONE") == RECHECK_GONE, cls.get("GONE")
+assert cls.get("CONFLICT") == RECHECK_CONFLICT, cls.get("CONFLICT")
+assert cls.get("UNCHANGED_SOURCE_MOVED") == RECHECK_SOURCE_MOVED, cls.get("UNCHANGED_SOURCE_MOVED")
+moved_url = {int(c["af_row"]): c["evidence_url"] for c in changeset if int(c["af_row"]) in RECHECK_SOURCE_MOVED}
+
 def reason(af):
+    if af in RECHECK_CHANGED:
+        return "pending_recheck_changed_2026-12-15"
+    if af in RECHECK_GONE:
+        return "pending_recheck_gone_2026-12-15"
+    if af in RECHECK_CONFLICT:
+        return "pending_recheck_conflict_2026-12-15"
     if af in RETIRED_AF_ROWS:
         return "retired_superseded_2026-11-30"
     if af in RETIRED_AF_ROWS_LATER:
@@ -50,6 +76,7 @@ def reason(af):
         return "held_pending_recheck_2026-12-15"
     return None
 
+by_id = {r["record_id"]: r for r in rows}
 kept, excluded = [], []
 for r in rows:
     af = af_by_record[r["record_id"]]
@@ -59,6 +86,26 @@ for r in rows:
         excluded.append({"record_id": r["record_id"], "af_sheet_row": af, "reason": why})
     else:
         kept.append(r)
+
+# Dependents: a served row whose live note reuses (SUPERSEDES/REUSES=AFnn;...) or mentions a held AF row is held too.
+held_af = RECHECK_CHANGED | RECHECK_GONE | RECHECK_CONFLICT
+changed = True
+while changed:
+    changed = False
+    for r in list(kept):
+        af = af_by_record[r["record_id"]]
+        note = live_by_af[af]["notes"]
+        refs = set()
+        for m in re.finditer(r"(?:SUPERSEDES/REUSES|REUSES|SUPERSEDES)=([^|]*)", note):
+            refs |= {int(x) for x in re.findall(r"\d+", m.group(1))}
+        refs |= {int(x) for x in re.findall(r"\bAF[ _]?(\d+)", note)}
+        hit = (refs & held_af) - {af}
+        if hit or r["restates_record_id"] in {e["record_id"] for e in excluded}:
+            kept.remove(r)
+            excluded.append({"record_id": r["record_id"], "af_sheet_row": af, "reason": "pending_recheck_dependent_2026-12-15"})
+            held_af.add(af)
+            changed = True
+dependents = [e["record_id"] for e in excluded if e["reason"] == "pending_recheck_dependent_2026-12-15"]
 
 # N3: no served row may be superseded in the live sheet.
 bad = []
@@ -133,10 +180,19 @@ citation_lines = open(citation_txt, encoding="utf-8").read().splitlines()
 citation = "TreatmentsWise (Madrank Digital). (2026). US Online Telehealth Cash-Price Index (Version 0.5) [Data set]. License: CC BY 4.0. DOI: pending (not yet issued)."
 assert citation_lines[2].startswith("TreatmentsWise (Madrank Digital). (2026). US Online Telehealth Cash-Price Index")
 
+excluded.sort(key=lambda e: e["record_id"])
 retired_ids = sorted(e["record_id"] for e in excluded if e["reason"].startswith("retired"))
-held_ids = sorted(e["record_id"] for e in excluded if e["reason"].startswith("held"))
+held_wwr = sorted(e["record_id"] for e in excluded if e["reason"].startswith("held_"))
+held_recheck = [{"record_id": e["record_id"], "reason": e["reason"]} for e in excluded if e["reason"].startswith("pending_recheck")]
+held_ids = held_wwr + [h["record_id"] for h in held_recheck]
 withheld = len(excluded)
-dataset_note = ("Snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (%d of %d rows; %d retired WeightWatchers rows withheld, %d held pending re-check). Fact-QA reviewed; dataset DOI pending."
+held_providers = sorted({by_id[h["record_id"]]["provider"] for h in held_recheck})
+moved_records = sorted(r["record_id"] for r in rows if af_by_record[r["record_id"]] in RECHECK_SOURCE_MOVED)
+row_notes = [
+    {"record_id": r["record_id"], "note": "Same price re-verified 2026-12-15 at a new URL (" + moved_url[af_by_record[r["record_id"]]] + "); row served unchanged."}
+    for r in sorted(rows, key=lambda r: r["record_id"]) if af_by_record[r["record_id"]] in RECHECK_SOURCE_MOVED
+]
+dataset_note = ("Snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (%d of %d rows; %d retired WeightWatchers rows withheld, %d rows held pending re-check). Fact-QA reviewed; dataset DOI pending."
                 % (len(kept), len(rows), len(retired_ids), len(held_ids)))
 
 snapshot = {
@@ -149,13 +205,22 @@ snapshot = {
     "license_url": "https://creativecommons.org/licenses/by/4.0/",
     "dataset_attribution": "TreatmentsWise (Madrank Digital). (2026). US Online Telehealth Cash-Price Index (Version 0.5).",
     "citation": citation,
-    "changes_note": ("%d of %d rows withheld (%d retired WeightWatchers rows; %d WeightWatchers row held pending re-check); per-row stale field added at request time; all other values verbatim."
+    "changes_note": ("%d of %d rows withheld (%d retired WeightWatchers rows; %d rows held pending re-check, see withheld.held_pending_recheck); per-row stale field added at request time; all other values verbatim."
                      % (withheld, len(rows), len(retired_ids), len(held_ids))),
     "price_disclaimer": "Advertised cash prices as recorded on each row's last_checked_date. Prices and promotions may have changed. Not a quote or offer, and insurance is not reflected. Confirm on the provider's site. calculated_total values are TreatmentsWise calculations, not provider-advertised prices. Do not add a restatement or partial-overlap row to the row it repeats. Not medical advice; not a ranking.",
-    "withheld": {"count": withheld, "retired_record_ids": retired_ids, "held_pending_recheck_record_ids": held_ids},
+    "withheld": {
+        "count": withheld,
+        "retired_record_ids": retired_ids,
+        "held_pending_recheck_record_ids": held_ids,
+        "held_pending_recheck": [{"record_id": i, "reason": "held_pending_recheck_2026-12-15"} for i in held_wwr] + held_recheck,
+    },
     "provider_notes": [
         {"provider": "WeightWatchers Clinic", "note": "WeightWatchers Clinic Med+ membership pricing is pending re-check; no current Med+ fee row is served."}
+    ] + [
+        {"provider": p, "note": "Some %s rows are held pending a 2026-12-15 re-check (price changed, no longer shown, or conflicting) and are not served." % p}
+        for p in held_providers
     ],
+    "row_notes": row_notes,
     "field_notes": field_notes,
     "snapshot_qa_status": "FACT_QA_FIX_APPLIED_PENDING_RECONFIRMATION",
     "treatment_areas": ["Weight Loss"],
@@ -182,5 +247,9 @@ json.dump({
     "retired_af_rows_confirmed_superseded_in_live_notes": retired_confirmed,
     "retired_af_rows_not_yet_annotated_in_live_sheet": retired_not_marked,
     "af_600_601_in_snapshot": False,
+    "recheck_changeset_sha256": sha256(changeset_csv),
+    "recheck_rows_held": len(held_recheck),
+    "recheck_dependents_held": dependents,
+    "recheck_source_moved_served_unchanged": moved_records,
 }, open(out_json.replace(".json", ".build-check.json"), "w"), indent=1)
 print(len(rows), "->", len(kept), "rows;", len(providers), "providers; excluded:", [e["record_id"] + ":" + e["reason"] for e in excluded])

@@ -3,7 +3,7 @@
  "live_sheet_read_at_utc": "2026-12-15T13:28:15.352Z",
  "live_export_sha256": "f5964f62ea5ecd67597d95c5ba7f1c951f28311c8e66c693f52eefab72ae058e",
  "live_export_rows": 600,
- "served_rows_checked": 235,
+ "served_rows_checked": 214,
  "served_rows_failing": 0,
  "retired_af_rows_confirmed_superseded_in_live_notes": [
   181,
@@ -14,5 +14,13 @@
  "retired_af_rows_not_yet_annotated_in_live_sheet": [
   508
  ],
- "af_600_601_in_snapshot": false
+ "af_600_601_in_snapshot": false,
+ "recheck_changeset_sha256": "becc6fcdd1d0361282b5d1baac31ae72cfae960cfa6579cae331496e9fa23a13",
+ "recheck_rows_held": 21,
+ "recheck_dependents_held": [],
+ "recheck_source_moved_served_unchanged": [
+  "TW-CPI-0011",
+  "TW-CPI-0038",
+  "TW-CPI-0150"
+ ]
 }

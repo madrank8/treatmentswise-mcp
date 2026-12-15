@@ -167,11 +167,25 @@ async function main() {
     ) {
       throw new Error("get_cash_prices returned an unexpected shape");
     }
-    const retired = ["TW-CPI-0186", "TW-CPI-0200", "TW-CPI-0201", "TW-CPI-0202", "TW-CPI-0204", "TW-CPI-0205"];
-    const all = await client.callTool({ name: "get_cash_prices", arguments: { provider: "WeightWatchers", limit: 50 } });
-    const allRows = (textOf(all) as { rows?: Array<{ record_id?: string }> }).rows ?? [];
-    if (allRows.some((row) => retired.includes(row.record_id ?? ""))) {
-      throw new Error("A retired or held WeightWatchers row is being served");
+    const withheld = [
+      "TW-CPI-0186", "TW-CPI-0200", "TW-CPI-0201", "TW-CPI-0202", "TW-CPI-0204", "TW-CPI-0205",
+      "TW-CPI-0206", "TW-CPI-0083", "TW-CPI-0084", "TW-CPI-0085", "TW-CPI-0086", "TW-CPI-0032",
+      "TW-CPI-0065", "TW-CPI-0066", "TW-CPI-0067", "TW-CPI-0068", "TW-CPI-0062", "TW-CPI-0063",
+      "TW-CPI-0064", "TW-CPI-0036", "TW-CPI-0009", "TW-CPI-0044", "TW-CPI-0017", "TW-CPI-0049",
+      "TW-CPI-0005", "TW-CPI-0060", "TW-CPI-0078",
+    ];
+    const served: string[] = [];
+    for (let offset = 0; offset < 400; offset += 50) {
+      const page = await client.callTool({ name: "get_cash_prices", arguments: { limit: 50, offset } });
+      const rows = (textOf(page) as { rows?: Array<{ record_id?: string }> }).rows ?? [];
+      served.push(...rows.map((row) => row.record_id ?? ""));
+      if (rows.length < 50) break;
+    }
+    if (served.length !== 214 || new Set(served).size !== 214) {
+      throw new Error("Expected 214 distinct cash-price rows, got " + served.length);
+    }
+    if (served.some((id) => withheld.includes(id))) {
+      throw new Error("A retired or held row is being served");
     }
 
     await client.close();

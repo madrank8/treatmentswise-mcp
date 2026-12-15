@@ -28,7 +28,13 @@ export interface CashPriceSnapshot {
   citation: string;
   changes_note: string;
   price_disclaimer: string;
-  withheld: { count: number; retired_record_ids: string[]; held_pending_recheck_record_ids: string[] };
+  withheld: {
+    count: number;
+    retired_record_ids: string[];
+    held_pending_recheck_record_ids: string[];
+    held_pending_recheck: Array<{ record_id: string; reason: string }>;
+  };
+  row_notes: Array<{ record_id: string; note: string }>;
   provider_notes: Array<{ provider: string; note: string }>;
   field_notes: Record<string, unknown>;
   snapshot_qa_status: string;
@@ -66,6 +72,7 @@ export interface CashPrices {
     withheld: CashPriceSnapshot["withheld"];
   };
   provider_notes: Array<{ provider: string; note: string }>;
+  row_notes: Array<{ record_id: string; note: string }>;
   field_notes: Record<string, unknown>;
   canonical_url: string;
   review_url: null;
@@ -157,6 +164,7 @@ export function getCashPrices(
         withheld: data.withheld,
       },
       provider_notes: data.provider_notes.filter((n) => matches.some((row) => row.provider === n.provider)),
+      row_notes: data.row_notes.filter((n) => page.some((row) => String((row as Record<string, unknown>).record_id) === n.record_id)),
       field_notes: data.field_notes,
       canonical_url: ORIGIN + "/",
       review_url: null,

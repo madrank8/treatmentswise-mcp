@@ -306,6 +306,7 @@ export function openApiDocument() {
                 dataset_note: { type: "string" },
                 dataset: { type: "object" },
                 provider_notes: { type: "array", items: { type: "object", properties: { provider: { type: "string" }, note: { type: "string" } } } },
+                row_notes: { type: "array", items: { type: "object", properties: { record_id: { type: "string" }, note: { type: "string" } } }, description: "Notes on returned rows, for example a source that moved to a new URL with the same price." },
                 field_notes: { type: "object", additionalProperties: true, description: "Codebook definitions for conflict, content_scope, calculated totals, restatements and flag codes." },
                 filters: { type: "object" },
                 sort: { type: "string" },
