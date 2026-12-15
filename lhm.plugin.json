@@ -1,7 +1,7 @@
 {
   "identifier": "treatmentswise",
   "name": "TreatmentsWise",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "category": "health-wellness",
   "homepage": "https://treatmentswise.com",
   "description": "Read-only comparison of provider prices, billing cycles, cancellation terms, and refund policies published on TreatmentsWise reviews. Informational comparison of published provider terms, not medical advice.",

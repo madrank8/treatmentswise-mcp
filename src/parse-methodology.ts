@@ -1,6 +1,7 @@
 import { parse, HTMLElement } from "node-html-parser";
 import { DISCLAIMER, METHODOLOGY_URL, ORIGIN } from "./constants";
 import { collapse } from "./text";
+import type { Attribution } from "./enrich";
 
 export interface MethodologySection {
   id: string | null;
@@ -10,6 +11,9 @@ export interface MethodologySection {
 
 export interface MethodologyPage {
   disclaimer: string;
+  attribution?: Attribution;
+  source_type?: string;
+  data_version?: string;
   canonical_url: string;
   review_url: null;
   title: string;

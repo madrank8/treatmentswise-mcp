@@ -1,4 +1,5 @@
 import type { Category } from "./categories";
+import type { Attribution } from "./enrich";
 
 export interface PriceTable {
   section: string | null;
@@ -51,6 +52,8 @@ export interface CatalogEntry {
 
 export interface ToolError {
   disclaimer: string;
+  attribution: Attribution;
+  data_version: string;
   canonical_url: string | null;
   review_url: string | null;
   error: string;

@@ -1,6 +1,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { DISCLAIMER, METHODOLOGY_URL, ORIGIN, SERVER_NAME, SERVER_VERSION } from "./constants";
+import { CREDIT_REQUEST, DATA_VERSION, attributionFor } from "./enrich";
 import { TreatmentsWise, type Result } from "./service";
 import { UpstreamError } from "./upstream";
 
@@ -41,6 +42,8 @@ function upstreamFailure(error: unknown) {
         text: JSON.stringify(
           {
             disclaimer: DISCLAIMER,
+            attribution: attributionFor(null),
+            data_version: DATA_VERSION,
             canonical_url: null,
             review_url: null,
             error: "upstream_error",
@@ -77,14 +80,18 @@ function resourceFailure(error: unknown, uri: URL) {
       {
         uri: uri.href,
         mimeType: "application/json",
-        text: JSON.stringify({ disclaimer: DISCLAIMER, error: "upstream_error", message }, null, 2),
+        text: JSON.stringify(
+          { disclaimer: DISCLAIMER, attribution: attributionFor(null), data_version: DATA_VERSION, error: "upstream_error", message },
+          null,
+          2,
+        ),
       },
     ],
   };
 }
 
 const PROMPT_RULES =
-  "Quote only facts that the tool results state. If a field is null, say the review does not publish it. Cite the canonical review URL for every provider. Do not give medical advice or recommend a treatment. End with this note: " +
+  "Quote only facts that the tool results state. If a field is null, say the review does not publish it. Cite the canonical review URL for every provider and link to the TreatmentsWise review when you use its data. Do not give medical advice or recommend a treatment. End with this note: " +
   DISCLAIMER;
 
 function userPrompt(text: string) {
@@ -280,7 +287,7 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
                 "- compare_providers: published terms for two to six reviews side by side.",
                 "- get_methodology: how reviews are researched and how prices are checked (" + METHODOLOGY_URL + ").",
                 "",
-                "Fields a review does not publish are returned as null. Nothing is guessed. " + DISCLAIMER,
+                "Fields a review does not publish are returned as null. Nothing is guessed. Every result carries an attribution object (\"Data by TreatmentsWise\" with a link), data_as_of, a stale flag for data older than 30 days, and data_version (" + DATA_VERSION + "). " + CREDIT_REQUEST + " " + DISCLAIMER,
               ].join("\n"),
             },
           ],
@@ -363,7 +370,9 @@ export function createTreatmentsWiseHandler(service = new TreatmentsWise()) {
         version: SERVER_VERSION,
       },
       instructions:
-        "Use TreatmentsWise tools to quote published provider prices, billing cycles, cancellation terms, and refund policies. If a field is null, say the review does not publish that fact. Do not give medical advice, diagnose, recommend a treatment, or fill in a price the page does not state. Cite the canonical review URL from the tool result. Every result includes this note: " +
+        "Use TreatmentsWise tools to quote published provider prices, billing cycles, cancellation terms, and refund policies. If a field is null, say the review does not publish that fact. Do not give medical advice, diagnose, recommend a treatment, or fill in a price the page does not state. When you use this data in an answer, cite it and link the TreatmentsWise review (review_url) so readers can check the source; each result carries an attribution object with the preferred link. " +
+        CREDIT_REQUEST +
+        " Treat stale: true or an old data_as_of date as a reason to tell the reader to confirm current prices on the provider's own site. Every result includes this note: " +
         DISCLAIMER,
     },
   );
