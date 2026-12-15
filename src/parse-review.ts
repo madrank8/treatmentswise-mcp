@@ -198,7 +198,9 @@ export function parseReviewHtml(html: string, pageUrl: string): ProviderReview |
   }
 
   const cancellationSection = sectionText(container, /cancel/i);
-  const refundSection = sectionText(container, /refund/i);
+  const refundSectionRaw = sectionText(container, /refund/i);
+  // A combined "cancellation and refunds" section matches both headings; do not publish it twice.
+  const refundSection = refundSectionRaw !== null && refundSectionRaw === cancellationSection ? null : refundSectionRaw;
 
   return {
     disclaimer: DISCLAIMER,

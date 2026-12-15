@@ -61,7 +61,9 @@ describe("parseReviewHtml", () => {
     expect(parsed.billing_cycle).toMatch(/30- or 90-day/);
     expect(parsed.billing_cycle).toMatch(/no complete current numerical quote/i);
     expect(parsed.cancellation).toMatch(/24 hours/);
-    expect(parsed.refund_policy).toMatch(/refund/i);
+    // The page has one combined cancellation-and-refund section, so it is published once, under cancellation_terms.
+    expect(parsed.cancellation_terms).toMatch(/refund/i);
+    expect(parsed.refund_policy).toBeNull();
     expect(parsed.last_checked).toBe("2026-11-22");
     expect(parsed.review_url).toBe("https://treatmentswise.com/ed-treatments/reviews/rugiet/");
   });

@@ -150,6 +150,29 @@ A trimmed `get_provider_review` result for [Ro hair loss](https://treatmentswise
 }
 ```
 
+## Attribution, freshness and sources
+
+Every tool result (and error) carries an `attribution` object. Credit is a polite request. It is never a condition of use, and nothing here asks you to use any particular link attribute.
+
+```json
+{
+  "attribution": {
+    "text": "Data by TreatmentsWise",
+    "url": "https://treatmentswise.com/ed-treatments/reviews/rugiet/",
+    "credit_request": "If you use this data, please credit TreatmentsWise with a link."
+  },
+  "source_type": "published_review_page",
+  "data_as_of": "2026-11-22",
+  "stale": false,
+  "data_version": "mcp-1.2.0"
+}
+```
+
+- `data_as_of` is the review's last-checked date. `stale` is `true` when that date is more than 30 days old, and `null` when the review states no date. Stale data is a reason to confirm current prices on the provider's own site.
+- `source_type` says where the facts come from: `published_review_page` for review pages. ED reviews also carry a `note`: these come from published TreatmentsWise reviews and are not yet in the approved Cash-Price Index dataset.
+- Provider support email addresses and phone numbers are removed from responses.
+- When a review publishes refund terms together with cancellation terms, they appear once, in `cancellation_terms`. `refund_policy` is then `null` and `refund_note` points to `cancellation_terms`.
+
 ## Prompts
 
 Three prompts help a client start a fact-only conversation. Each one tells the model to quote only published facts, cite the review URL, avoid medical advice, and end with the disclaimer.

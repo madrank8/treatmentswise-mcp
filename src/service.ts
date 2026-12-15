@@ -9,6 +9,17 @@ import {
   SITEMAP_TTL_MS,
   SITEMAP_URL,
 } from "./constants";
+import {
+  DATA_VERSION,
+  SOURCE_TYPE_DIRECTORY,
+  SOURCE_TYPE_REVIEW,
+  SOURCE_TYPE_SITE_PAGE,
+  attributionFor,
+  enrichReview,
+  redactContacts,
+  type Attribution,
+  type EnrichedReview,
+} from "./enrich";
 import { parseDirectory } from "./parse-directory";
 import { parseMethodology, type MethodologyPage } from "./parse-methodology";
 import { parseReviewHtml } from "./parse-review";
@@ -32,6 +43,9 @@ export interface CategorySummary {
 
 export interface CategoryList {
   disclaimer: string;
+  attribution: Attribution;
+  source_type: typeof SOURCE_TYPE_DIRECTORY;
+  data_version: string;
   canonical_url: string;
   review_url: null;
   site: string;
@@ -39,6 +53,7 @@ export interface CategoryList {
 }
 
 export interface SearchHit {
+  source_type: typeof SOURCE_TYPE_REVIEW;
   provider_name: string;
   program: string | null;
   slug: string;
@@ -49,6 +64,9 @@ export interface SearchHit {
 
 export interface SearchResult {
   disclaimer: string;
+  attribution: Attribution;
+  source_type: typeof SOURCE_TYPE_DIRECTORY;
+  data_version: string;
   canonical_url: string;
   review_url: null;
   query: string;
@@ -59,9 +77,11 @@ export interface SearchResult {
 
 export interface Comparison {
   disclaimer: string;
+  attribution: Attribution;
+  data_version: string;
   canonical_url: string;
   review_url: null;
-  reviews: ProviderReview[];
+  reviews: EnrichedReview[];
 }
 
 function failure(
@@ -73,6 +93,8 @@ function failure(
     ok: false,
     error: {
       disclaimer: DISCLAIMER,
+      attribution: attributionFor(extra?.review_url ?? extra?.canonical_url ?? null),
+      data_version: DATA_VERSION,
       canonical_url: extra?.canonical_url ?? null,
       review_url: extra?.review_url ?? null,
       error,
@@ -124,7 +146,10 @@ interface Resolved {
 }
 
 export class TreatmentsWise {
-  constructor(private readonly upstream = new Upstream()) {}
+  constructor(
+    private readonly upstream = new Upstream(),
+    private readonly now: () => Date = () => new Date(),
+  ) {}
 
   async listCategories(): Promise<Result<CategoryList>> {
     const catalog = await this.catalog();
@@ -132,6 +157,9 @@ export class TreatmentsWise {
       ok: true,
       data: {
         disclaimer: DISCLAIMER,
+        attribution: attributionFor(REVIEWS_INDEX),
+        source_type: SOURCE_TYPE_DIRECTORY,
+        data_version: DATA_VERSION,
         canonical_url: REVIEWS_INDEX,
         review_url: null,
         site: "https://treatmentswise.com",
@@ -169,6 +197,9 @@ export class TreatmentsWise {
       ok: true,
       data: {
         disclaimer: DISCLAIMER,
+        attribution: attributionFor(category?.reviews_url ?? REVIEWS_INDEX),
+        source_type: SOURCE_TYPE_DIRECTORY,
+        data_version: DATA_VERSION,
         canonical_url: category?.reviews_url ?? REVIEWS_INDEX,
         review_url: null,
         query,
@@ -183,7 +214,7 @@ export class TreatmentsWise {
     slug?: string;
     url?: string;
     category?: string;
-  }): Promise<Result<ProviderReview>> {
+  }): Promise<Result<EnrichedReview>> {
     if (!input.slug && !input.url) {
       return failure("missing_input", "Provide a provider slug or a TreatmentsWise review URL.");
     }
@@ -206,6 +237,8 @@ export class TreatmentsWise {
       ok: true,
       data: {
         disclaimer: DISCLAIMER,
+        attribution: attributionFor(REVIEWS_INDEX),
+        data_version: DATA_VERSION,
         canonical_url: REVIEWS_INDEX,
         review_url: null,
         reviews: loaded.flatMap((item) => (item.ok ? [item.data] : [])),
@@ -215,7 +248,16 @@ export class TreatmentsWise {
 
   async getMethodology(): Promise<Result<MethodologyPage>> {
     const html = await this.upstream.getText(METHODOLOGY_URL, METHODOLOGY_TTL_MS);
-    return { ok: true, data: parseMethodology(html) };
+    const page = parseMethodology(html);
+    return {
+      ok: true,
+      data: redactContacts({
+        ...page,
+        attribution: attributionFor(METHODOLOGY_URL),
+        source_type: SOURCE_TYPE_SITE_PAGE,
+        data_version: DATA_VERSION,
+      }),
+    };
   }
 
   private async catalog(): Promise<CatalogEntry[]> {
@@ -330,7 +372,7 @@ export class TreatmentsWise {
     );
   }
 
-  private async loadReview(entry: CatalogEntry): Promise<Result<ProviderReview>> {
+  private async loadReview(entry: CatalogEntry): Promise<Result<EnrichedReview>> {
     let html: string;
     try {
       html = await this.upstream.getText(entry.review_url, REVIEW_TTL_MS);
@@ -354,11 +396,12 @@ export class TreatmentsWise {
     review.provider_name = entry.provider_name || review.provider_name;
     if (!review.program && entry.program) review.program = entry.program;
     review.sitemap_lastmod = entry.sitemap_lastmod;
-    return { ok: true, data: review };
+    return { ok: true, data: enrichReview(review, this.now()) };
   }
 
   private toHit(entry: CatalogEntry): SearchHit {
     return {
+      source_type: SOURCE_TYPE_REVIEW,
       provider_name: entry.provider_name,
       program: entry.program,
       slug: entry.slug,
