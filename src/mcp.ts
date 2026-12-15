@@ -242,6 +242,33 @@ function buildHandler(service: TreatmentsWise, logUsage: UsageLogger) {
         async (_args, extra) => run("get_methodology", extra, () => service.getMethodology()),
       );
 
+      server.registerTool(
+        "get_cash_prices",
+        {
+          title: "Get advertised cash prices (Cash-Price Index snapshot)",
+          description:
+            "Advertised US telehealth cash prices from a snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (weight loss only for now: ED and other areas are not available yet). Licensed CC BY 4.0: credit dataset_attribution. Filter by provider or area. Rows are alphabetical, not a ranking. Each row keeps the source qualifiers verbatim, its source_url, last_checked_date and a stale flag (checked more than 30 days ago); blank fields mean the fact is not published. Prices may have changed (see price_disclaimer); calculated_total values are TreatmentsWise calculations, and restatement or partial-overlap rows must not be added to the row they repeat (see field_notes). Read-only, not medical advice. Dataset DOI pending.",
+          inputSchema: z.object({
+            provider: z
+              .string()
+              .min(1)
+              .max(80)
+              .optional()
+              .describe('Provider name, for example "DudeMeds". Omit to list all; available_providers shows the names.'),
+            area: z
+              .string()
+              .min(1)
+              .max(40)
+              .optional()
+              .describe('Treatment area. Only "weight loss" is available now.'),
+            limit: z.number().int().min(1).max(50).optional().describe("Rows to return, default 25, at most 50."),
+            offset: z.number().int().min(0).optional().describe("Rows to skip, for paging (see next_offset)."),
+          }),
+          annotations: READ_ONLY,
+        },
+        async (input, extra) => run("get_cash_prices", extra, () => service.getCashPrices(input)),
+      );
+
       server.registerResource(
         "categories",
         "treatmentswise://categories",
@@ -301,6 +328,7 @@ function buildHandler(service: TreatmentsWise, logUsage: UsageLogger) {
                 "- search_providers: find a published review by name or keyword.",
                 "- get_provider_review: published terms for one review.",
                 "- compare_providers: published terms for two to six reviews side by side.",
+                "- get_cash_prices: advertised cash prices from a snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (weight loss only so far; ED and other areas are not available yet). Its rows are licensed CC BY 4.0 (credit dataset_attribution); read price_disclaimer and field_notes before quoting a row.",
                 "- get_methodology: how reviews are researched and how prices are checked (" + METHODOLOGY_URL + ").",
                 "",
                 "Fields a review does not publish are returned as null. Nothing is guessed. Every result carries an attribution object (\"Data by TreatmentsWise\" with a link), data_as_of, a stale flag for data older than 30 days, and data_version (" + DATA_VERSION + "). " + CREDIT_REQUEST + " " + DISCLAIMER,
@@ -388,7 +416,7 @@ function buildHandler(service: TreatmentsWise, logUsage: UsageLogger) {
       instructions:
         "Use TreatmentsWise tools to quote published provider prices, billing cycles, cancellation terms, and refund policies. If a field is null, say the review does not publish that fact. Do not give medical advice, diagnose, recommend a treatment, or fill in a price the page does not state. When you use this data in an answer, cite it and link the TreatmentsWise review (review_url) so readers can check the source; use review_url as the citation link; the attribution object carries the credit link. " +
         CREDIT_REQUEST +
-        " Treat stale: true or an old data_as_of date as a reason to tell the reader to confirm current prices on the provider's own site. Every result includes this note: " +
+        " For prices, get_cash_prices returns rows from a snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (weight loss only so far; CC BY 4.0, so credit dataset_attribution, and read price_disclaimer and field_notes); get_provider_review returns terms published in review pages. Say which one you used. Treat stale: true or an old data_as_of or last_checked_date as a reason to tell the reader to confirm current prices on the provider's own site. Every result includes this note: " +
         DISCLAIMER,
     },
   );

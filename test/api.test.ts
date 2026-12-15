@@ -207,7 +207,15 @@ describe("license note and OpenAPI", () => {
     expect(body.credit_request).toBe(body.attribution.credit_request);
     expect(body.credit_is_optional).toBe(true);
     expect(licenseNote().notes.join(" ")).toMatch(/not a condition of use/);
-    expect(licenseNote().notes.join(" ")).toMatch(/asserts no open data license/);
+    expect(licenseNote().notes.join(" ")).toMatch(/review-page endpoints .*assert no open data license/);
+    expect(body.credit_is_optional_scope).toMatch(/Review-page endpoints/);
+    expect(body.cash_price_dataset).toMatchObject({
+      license: "CC BY 4.0",
+      license_url: "https://creativecommons.org/licenses/by/4.0/",
+      attribution_required: true,
+      dataset_attribution: "TreatmentsWise (Madrank Digital). (2026). US Online Telehealth Cash-Price Index (Version 0.5).",
+    });
+    expect(body.cash_price_dataset.applies_to).toMatch(/cash-prices only/);
   });
 
   it("serves a valid-looking OpenAPI 3.1 document covering every endpoint, with resolvable refs", async () => {
@@ -216,7 +224,7 @@ describe("license note and OpenAPI", () => {
     const doc = await res.json();
     expect(doc.openapi).toBe("3.1.0");
     expect(Object.keys(doc.paths).sort()).toEqual(
-      ["/categories", "/license", "/methodology", "/openapi.json", "/providers", "/providers/{category}/{slug}"].sort(),
+      ["/cash-prices", "/categories", "/license", "/methodology", "/openapi.json", "/providers", "/providers/{category}/{slug}"].sort(),
     );
     const text = JSON.stringify(openApiDocument());
     for (const match of text.matchAll(/#\/components\/schemas\/(\w+)/g)) {

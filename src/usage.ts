@@ -36,6 +36,7 @@ const KNOWN_TOOLS = new Set([
   "get_provider_review",
   "compare_providers",
   "get_methodology",
+  "get_cash_prices",
 ]);
 
 /** Client names come from the caller, so keep only short, plain names. */
