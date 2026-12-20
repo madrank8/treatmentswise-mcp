@@ -30,7 +30,7 @@ describe("registry manifests", () => {
     const plugin = JSON.parse(readFileSync(path.join(root, "lhm.plugin.json"), "utf8"));
     expect(plugin.identifier).toBe("treatmentswise");
     expect(plugin.name).toBe("TreatmentsWise");
-    expect(plugin.version).toBe("1.2.0");
+    expect(plugin.version).toBe("1.3.0");
     expect(plugin.icon).toBe("https://mcp.treatmentswise.com/icon.png");
     expect(plugin.prompts.map((prompt: { name: string }) => prompt.name)).toEqual([
       "compare-providers",

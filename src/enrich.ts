@@ -90,6 +90,7 @@ export type EnrichedReview = ProviderReview & {
   data_as_of: string | null;
   stale: boolean | null;
   data_version: string;
+  provider_slug: string | null;
   note?: string;
   refund_note?: string;
 };
@@ -112,6 +113,7 @@ export function enrichReview(review: ProviderReview, now: Date = new Date()): En
     source_type: SOURCE_TYPE_REVIEW,
     ...freshness(clean.last_checked, now),
     data_version: DATA_VERSION,
+    provider_slug: null,
     ...(clean.category.slug === "ed-treatments" ? { note: ED_NOTE } : {}),
     ...(dedupedRefund ? { refund_note: REFUND_IN_CANCELLATION_NOTE } : {}),
   };

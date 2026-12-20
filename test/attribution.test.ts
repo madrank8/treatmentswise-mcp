@@ -31,12 +31,12 @@ const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
 const PHONE = /\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/;
 
 describe("version", () => {
-  it("is 1.2.0 everywhere the server reads it", () => {
-    expect(SERVER_VERSION).toBe("1.2.0");
-    expect(DATA_VERSION).toBe("mcp-1.2.0");
+  it("is 1.3.0 everywhere the server reads it", () => {
+    expect(SERVER_VERSION).toBe("1.3.0");
+    expect(DATA_VERSION).toBe("mcp-1.3.0");
     const root = path.join(import.meta.dirname, "..");
     for (const file of ["package.json", "server.json", "lhm.plugin.json"]) {
-      expect(JSON.parse(readFileSync(path.join(root, file), "utf8")).version).toBe("1.2.0");
+      expect(JSON.parse(readFileSync(path.join(root, file), "utf8")).version).toBe("1.3.0");
     }
   });
 });
@@ -56,7 +56,7 @@ describe("attribution", () => {
     expect(data.source_type).toBe("published_review_page");
     expect(data.data_as_of).toBe("2026-11-22");
     expect(data.stale).toBe(false);
-    expect(data.data_version).toBe("mcp-1.2.0");
+    expect(data.data_version).toBe("mcp-1.3.0");
     expect(data.disclaimer).toBe(DISCLAIMER);
     expect(Object.keys(data.attribution).sort()).toEqual(["credit_request", "text", "url"]);
   });
@@ -110,7 +110,7 @@ describe("attribution", () => {
       const data = result.data as { attribution: { text: string; url: string }; data_version: string };
       expect(data.attribution.text).toBe("Data by TreatmentsWise");
       expect(data.attribution.url).toMatch(/^https:\/\/treatmentswise\.com\//);
-      expect(data.data_version).toBe("mcp-1.2.0");
+      expect(data.data_version).toBe("mcp-1.3.0");
     }
     expect(search.ok && search.data.results[0].source_type).toBe("published_review_page");
     expect(compare.ok && compare.data.reviews.every((r) => r.attribution.url === r.review_url)).toBe(true);

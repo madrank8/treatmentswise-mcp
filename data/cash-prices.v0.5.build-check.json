@@ -1,36 +1,114 @@
 {
- "checked": "no served row has SUPERSEDED in its live-sheet note and every served row is APPROVED",
- "live_sheet_read_at_utc": "2026-12-15T13:45:28.741Z",
- "live_export_sha256": "9ee4c4a65d802914756a62d7a33f226fca5b13cedee190741e1576ad7e2d7dce",
- "live_export_rows": 600,
+ "data_version": "cpi-v0.5-mcp2",
+ "checked": "no served row has SUPERSEDED in its sheet note, every served row is approved, and every served last_checked_date and source_url equals the sheet after the 2026-12-20 writes",
+ "sheet_read": "fact sheet, read-only, after the 2026-12-20 re-check writes",
+ "sheet_extract_sha256": "df4978ca195570bdde308530474486a4d429237adab028742fe8f5195cd55d05",
+ "sheet_extract_rows": 618,
+ "sheet_last_row": 619,
+ "snapshot_sha256": "d6ef39b8386699b4fe4ffcfbbcefc44e8856716951da664b391460bb7fd786a9",
  "served_rows_checked": 213,
  "served_rows_failing": 0,
- "retired_af_rows_confirmed_superseded_in_live_notes": [
-  181,
-  182,
-  506,
-  509
+ "served_rows_failing_ids": [],
+ "withheld_rows": 28,
+ "retired_rows": 14,
+ "retired_record_ids": [
+  "TW-CPI-0005",
+  "TW-CPI-0009",
+  "TW-CPI-0017",
+  "TW-CPI-0036",
+  "TW-CPI-0044",
+  "TW-CPI-0049",
+  "TW-CPI-0062",
+  "TW-CPI-0063",
+  "TW-CPI-0064",
+  "TW-CPI-0200",
+  "TW-CPI-0201",
+  "TW-CPI-0202",
+  "TW-CPI-0204",
+  "TW-CPI-0205"
  ],
- "retired_af_rows_not_yet_annotated_in_live_sheet": [
-  508
+ "held_rows": 14,
+ "held": [
+  {
+   "record_id": "TW-CPI-0032",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0060",
+   "reason": "pending_recheck_conflict_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0065",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0066",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0067",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0068",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0078",
+   "reason": "pending_recheck_conflict_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0083",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0084",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0085",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0086",
+   "reason": "superseded_pending_review_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0103",
+   "reason": "pending_recheck_dependent_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0186",
+   "reason": "held_pending_recheck_2026-12-15"
+  },
+  {
+   "record_id": "TW-CPI-0206",
+   "reason": "superseded_pending_review_2026-12-15"
+  }
  ],
- "af_600_601_in_snapshot": false,
- "recheck_changeset_sha256": "becc6fcdd1d0361282b5d1baac31ae72cfae960cfa6579cae331496e9fa23a13",
- "recheck_rows_held": 22,
+ "gone_rows_retired": [
+  "TW-CPI-0005",
+  "TW-CPI-0009",
+  "TW-CPI-0017",
+  "TW-CPI-0036",
+  "TW-CPI-0044",
+  "TW-CPI-0049",
+  "TW-CPI-0062",
+  "TW-CPI-0063",
+  "TW-CPI-0064"
+ ],
+ "nine_new_not_found_rows_confirmed": true,
+ "retired_ww_month1_total_input_annotated_superseded": true,
+ "replacement_rows_from_changed_prices_served": false,
+ "earlier_ww_medplus_rows_in_snapshot": false,
+ "held_conflict_rows_still_unresolved": true,
  "recheck_dependents_held": [
   {
    "record_id": "TW-CPI-0103",
-   "af_sheet_row": 488,
-   "references_held_af_rows": {
-    "conflicting_value": [
-     46
-    ]
-   }
+   "references_a_held_conflict_row": true
   }
  ],
- "dependency_scan_columns": "live Notes, Conflicting Value (K), Supporting Evidence (G); regex \\bAF\\s?#?(\\d+) plus SUPERSEDES/REUSES lists",
- "served_rows_with_af_references_checked": 88,
- "recheck_source_moved_served_unchanged": [
+ "recheck_source_moved_served_with_new_url": [
   "TW-CPI-0011",
   "TW-CPI-0038",
   "TW-CPI-0150"

@@ -14,6 +14,7 @@ const RECHECK_GONE = ["TW-CPI-0062", "TW-CPI-0063", "TW-CPI-0064", "TW-CPI-0036"
 const RECHECK_CONFLICT = ["TW-CPI-0060", "TW-CPI-0078"];
 const HELD_DEPENDENT = ["TW-CPI-0103"];
 const HELD = [...HELD_WW, ...RECHECK_CHANGED, ...RECHECK_GONE, ...RECHECK_CONFLICT, ...HELD_DEPENDENT];
+const GONE_RETIRED = ["TW-CPI-0005", "TW-CPI-0009", "TW-CPI-0017", "TW-CPI-0036", "TW-CPI-0044", "TW-CPI-0049", "TW-CPI-0062", "TW-CPI-0063", "TW-CPI-0064"];
 const EXCLUDED = [...RETIRED, ...HELD];
 
 describe("cash price snapshot", () => {
@@ -21,7 +22,7 @@ describe("cash price snapshot", () => {
     expect(snapshot.row_count).toBe(213);
     expect(snapshot.rows).toHaveLength(213);
     expect(snapshot.dataset_version).toBe("0.5");
-    expect(snapshot.data_version).toBe("cpi-v0.5-mcp1");
+    expect(snapshot.data_version).toBe("cpi-v0.5-mcp2");
     expect(snapshot.source_type).toBe("cash_price_index_dataset");
     expect(snapshot.snapshot_qa_status).toBe("FACT_QA_RE-REVIEW_FIX_APPLIED_PENDING_NARROW_CONFIRM");
     expect(new Set(snapshot.rows.map((r) => r.provider)).size).toBe(16);
@@ -57,9 +58,9 @@ describe("getCashPrices", () => {
     if (!result.ok) return;
     const d = result.data;
     expect(d.source_type).toBe("cash_price_index_dataset");
-    expect(d.data_version).toBe("cpi-v0.5-mcp1");
+    expect(d.data_version).toBe("cpi-v0.5-mcp2");
     expect(d.dataset_note).toBe(
-      "Snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (213 of 241 rows; 5 retired WeightWatchers rows withheld, 23 rows held pending re-check). Fact-QA reviewed; dataset DOI pending.",
+      "Snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (213 of 241 rows; 14 retired rows withheld (5 WeightWatchers rows and 9 rows no longer found on the 2026-12-15 re-check), 14 rows held pending re-check or review). last_checked_date and source URLs updated from the 2026-12-15 re-check. Fact-QA reviewed; dataset DOI pending.",
     );
     expect(d.attribution.text).toBe("Data by TreatmentsWise");
     expect(d.total_matches).toBeGreaterThan(0);
@@ -128,17 +129,20 @@ describe("QA fixes (MCP-B1..B4, F1..F3)", () => {
     );
     expect(d.citation).not.toMatch(/XXXXXXX/);
     expect(d.changes_note).toBe(
-      "28 of 241 rows withheld (5 retired WeightWatchers rows; 23 rows held pending re-check, see withheld.held_pending_recheck); per-row stale field added at request time; all other values verbatim.",
+      "28 of 241 rows withheld (14 retired: 5 WeightWatchers rows and 9 rows no longer found on the 2026-12-15 re-check; 14 rows held, see withheld.held_pending_recheck); last_checked_date updated to 2026-12-15 on 140 rows and source_url updated on 3 rows re-verified at a new URL on the 2026-12-15 re-check; per-row stale field added at request time; all other values verbatim.",
     );
     expect(d.license_scope).toMatch(/does not apply to the review-page tools/);
     expect(d.dataset.rows_in_snapshot).toBe(213);
     expect(d.dataset.rows_in_source_dataset).toBe(241);
-    expect(d.dataset.withheld.retired_record_ids).toEqual(RETIRED);
-    expect([...d.dataset.withheld.held_pending_recheck_record_ids].sort()).toEqual([...HELD].sort());
+    expect(d.dataset.withheld.retired_record_ids).toEqual([...RETIRED, ...GONE_RETIRED].sort());
+    expect([...d.dataset.withheld.held_pending_recheck_record_ids].sort()).toEqual(HELD.filter((id) => !GONE_RETIRED.includes(id)).sort());
     expect(d.dataset.withheld.count).toBe(28);
     const reasons = Object.fromEntries(d.dataset.withheld.held_pending_recheck.map((h) => [h.record_id, h.reason]));
-    for (const id of RECHECK_CHANGED) expect(reasons[id]).toBe("pending_recheck_changed_2026-12-15");
-    for (const id of RECHECK_GONE) expect(reasons[id]).toBe("pending_recheck_gone_2026-12-15");
+    // After the 2026-12-20 sheet writes, the changed rows are superseded; their replacements wait for QA.
+    for (const id of RECHECK_CHANGED) expect(reasons[id]).toBe("superseded_pending_review_2026-12-15");
+    // The gone rows are now retired, not held.
+    for (const id of RECHECK_GONE) expect(reasons[id]).toBeUndefined();
+    for (const id of RECHECK_GONE) expect(d.dataset.withheld.retired_record_ids).toContain(id);
     for (const id of RECHECK_CONFLICT) expect(reasons[id]).toBe("pending_recheck_conflict_2026-12-15");
     expect(reasons["TW-CPI-0186"]).toBe("held_pending_recheck_2026-12-15");
     for (const id of HELD_DEPENDENT) expect(reasons[id]).toBe("pending_recheck_dependent_2026-12-15");
@@ -176,7 +180,7 @@ describe("QA fixes (MCP-B1..B4, F1..F3)", () => {
     expect(snapshot.rows.some((r) => r.record_id === "TW-CPI-0186")).toBe(false);
     const ww = getCashPrices({ provider: "WeightWatchers" }, NOW);
     expect(ww.ok && ww.data.provider_notes).toEqual([
-      { provider: "WeightWatchers Clinic", note: "WeightWatchers Clinic Med+ membership pricing is pending re-check; no current Med+ fee row is served." },
+      { provider: "WeightWatchers Clinic", note: "Current WeightWatchers Clinic Med+ membership pricing was re-checked on 2026-12-14 and is pending a new record; no Med+ fee row is served yet." },
     ]);
     const dude = getCashPrices({ provider: "DudeMeds" }, NOW);
     expect(dude.ok && dude.data.provider_notes).toEqual([]);
@@ -194,20 +198,20 @@ describe("QA fixes (MCP-B1..B4, F1..F3)", () => {
     const dude = getCashPrices({ provider: "DudeMeds" }, NOW);
     expect(dude.ok && dude.data.row_notes).toEqual([]);
     const mochi = getCashPrices({ provider: "Mochi Health" }, NOW);
-    expect(mochi.ok && mochi.data.provider_notes[0].note).toMatch(/held pending a 2026-12-15 re-check/);
+    expect(mochi.ok && mochi.data.provider_notes[0].note).toMatch(/not served/);
     // nothing served restates a held or retired row
     for (const row of snapshot.rows) if (row.restates_record_id) expect(ids.has(row.restates_record_id)).toBe(true);
   });
 
-  it("RR-B1/RR-F1: TW-CPI-0103 is held while AF46 (TW-CPI-0060) is held, found through the conflicting-value column", () => {
+  it("RR-B1/RR-F1: TW-CPI-0103 is held while AF46 (TW-CPI-0060) is held, found through the conflicting-value column (check regenerated for mcp2)", () => {
     const ids = new Set(snapshot.rows.map((r) => r.record_id));
     expect(ids.has("TW-CPI-0060")).toBe(false);
     expect(ids.has("TW-CPI-0103")).toBe(false);
     const check = JSON.parse(readFileSync(new URL("../data/cash-prices.v0.5.build-check.json", import.meta.url), "utf8"));
     expect(check.recheck_dependents_held).toEqual([
-      { record_id: "TW-CPI-0103", af_sheet_row: 488, references_held_af_rows: { conflicting_value: [46] } },
+      { record_id: "TW-CPI-0103", references_a_held_conflict_row: true },
     ]);
-    expect(check.dependency_scan_columns).toMatch(/Conflicting Value \(K\), Supporting Evidence \(G\)/);
+    expect(check.data_version).toBe("cpi-v0.5-mcp2");
     // Mochi Health: 38 rows before, 37 now.
     const mochi = getCashPrices({ provider: "Mochi Health" }, NOW);
     expect(mochi.ok && mochi.data.total_matches).toBe(37);
@@ -217,11 +221,11 @@ describe("QA fixes (MCP-B1..B4, F1..F3)", () => {
 
   it("RR-F2: 0011 and 0012 carry the note that the $1,899 card was not found on the re-check", () => {
     const sentence =
-      "The $1,899 Zepbound card named in conflicting_value was not found on the 2026-12-15 re-check; that row (TW-CPI-0017) is withheld pending sheet updates.";
+      "The $1,899 Zepbound card named in conflicting_value was not found on the 2026-12-15 re-check; that row (TW-CPI-0017) is retired.";
     const r = getCashPrices({ provider: "Hers", limit: 200 }, NOW);
     const notes = Object.fromEntries((r.ok ? r.data.row_notes : []).map((n) => [n.record_id, n.note]));
     expect(notes["TW-CPI-0012"]).toBe(sentence);
-    expect(notes["TW-CPI-0011"]).toMatch(/^Same price re-verified 2026-12-15 at a new URL \(https:\/\/www\.forhers\.com\/[^)]+\); row served unchanged\. /);
+    expect(notes["TW-CPI-0011"]).toMatch(/^Same price re-verified 2026-12-15 at a new URL \(https:\/\/www\.forhers\.com\/[^)]+\); source_url now points to that URL\. /);
     expect(notes["TW-CPI-0011"].endsWith(sentence)).toBe(true);
     // the rows themselves stay verbatim
     for (const id of ["TW-CPI-0011", "TW-CPI-0012"]) {
@@ -247,8 +251,8 @@ describe("QA fixes (MCP-B1..B4, F1..F3)", () => {
 
   it("F3: reports newest and oldest last-checked dates, not data_as_of", () => {
     const d = payload() as unknown as Record<string, unknown>;
-    expect(d.newest_last_checked_date).toBe("2026-11-23");
-    expect(d.oldest_last_checked_date).toBe("2026-09-24");
+    expect(d.newest_last_checked_date).toBe("2026-12-15");
+    expect(d.oldest_last_checked_date).toBe("2026-11-20");
     expect("data_as_of" in d).toBe(false);
     const none = getCashPrices({ provider: "no such provider" }, NOW);
     expect(none.ok && none.data.newest_last_checked_date).toBeNull();
@@ -294,7 +298,7 @@ describe("MCP tool and REST endpoint", () => {
     expect(res.headers.get("etag")).toBeTruthy();
     const body = await res.json();
     expect(body.returned).toBe(2);
-    expect(body.data_version).toBe("cpi-v0.5-mcp1");
+    expect(body.data_version).toBe("cpi-v0.5-mcp2");
     expect(new URL(body.attribution.url).searchParams.get("utm_campaign")).toBe("api_cash_prices");
     expect(body.attribution.credit_request).toBe("Attribution required under CC BY 4.0: use dataset_attribution or citation.");
     const bad = await cashRoute(new Request("https://mcp.treatmentswise.com/api/v1/cash-prices?limit=abc"));

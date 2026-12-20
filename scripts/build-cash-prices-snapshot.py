@@ -3,13 +3,19 @@
 
 Usage:
   build-cash-prices-snapshot.py <dataset_main.csv> <record_id_to_af_row.csv> <codebook.md> \
-      <CITATION.txt> <live_sheet_notes.json> <AF_CHANGESET.csv> <out.json>
+      <CITATION.txt> <live_sheet_notes.json> <AF_CHANGESET.csv> <out.json> \
+      [<approved_facts_extract.json> <provider_crosswalk.json> <out.normalized.json>]
 
 <AF_CHANGESET.csv> is the Provider Researcher's 2026-12-15 re-check (job TW-DB-REFRESH-002). Rows it classes
 CHANGED, GONE or CONFLICT are held (not served) until Levi approves the sheet writes. Any served row whose live note
 reuses a held AF row is held too.
 
 Values are copied verbatim from the CSV: nothing is recomputed, reworded or filled in.
+
+With the three optional arguments, the build also writes <out.normalized.json>: per served record_id the
+canonical provider_slug, the parsed amount_usd / amount_is_from / amount_max_cents / unit / price_phase
+(scripts/cash_price_normalize.py) and the joined provider facts states_served, hsa_fsa_eligible and
+consult_mode (scripts/provider_facts.py). <out.json> itself is not changed by them.
 Only whole rows are removed, and only the ones listed below.
 
 <live_sheet_notes.json> is a checked read of the live fact-sheet tab (af_row, notes,
@@ -33,6 +39,10 @@ HELD_PENDING_RECHECK_AF_ROWS = {149}
 NOT_ADDED_AF_ROWS = {600, 601}
 
 main_csv, map_csv, codebook_md, citation_txt, live_json, changeset_csv, out_json = sys.argv[1:8]
+extra_args = sys.argv[8:]
+if extra_args and len(extra_args) != 3:
+    sys.exit("optional arguments: <approved_facts_extract.json> <provider_crosswalk.json> <out.normalized.json>")
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
 
 def sha256(path):
     with open(path, "rb") as f:
@@ -277,3 +287,43 @@ json.dump({
     "recheck_source_moved_served_unchanged": moved_records,
 }, open(out_json.replace(".json", ".build-check.json"), "w"), indent=1)
 print(len(rows), "->", len(kept), "rows;", len(providers), "providers; excluded:", [e["record_id"] + ":" + e["reason"] for e in excluded])
+
+if extra_args:
+    from cash_price_normalize import normalize_row, PRICE_UNITS
+    from provider_facts import provider_facts
+
+    af_extract_json, crosswalk_json, normalized_json = extra_args
+    af_full = json.load(open(af_extract_json, encoding="utf-8"))
+    af_by_row = {r["af_row"]: r for r in af_full["rows"]}
+    crosswalk = json.load(open(crosswalk_json, encoding="utf-8"))
+
+    def norm_name(value):
+        return re.sub(r"[^a-z0-9]+", "", value.lower())
+
+    slug_by_name = {}
+    for p in crosswalk["providers"]:
+        for name in [p["canonical_slug"], p["display_name"]] + [a["alias"] for a in p["aliases"]]:
+            slug_by_name[norm_name(name)] = p["canonical_slug"]
+
+    normalized = {}
+    facts_cache = {}
+    for r in kept:
+        slug = slug_by_name.get(norm_name(r["provider"]))
+        assert slug, "provider not in crosswalk: " + r["provider"]
+        if r["provider"] not in facts_cache:
+            facts_cache[r["provider"]] = provider_facts(r["provider"], af_by_row)
+        n = normalize_row(r)
+        assert n["unit"] in PRICE_UNITS
+        normalized[r["record_id"]] = {"provider_slug": slug, **n, **facts_cache[r["provider"]]}
+    with open(normalized_json, "w", encoding="utf-8") as f:
+        json.dump({
+            "data_version": snapshot["data_version"],
+            "snapshot_sha256": sha256(out_json),
+            "fact_sheet_extract_sha256": sha256(af_extract_json),
+            "provider_crosswalk_sha256": sha256(crosswalk_json),
+            "rules": "scripts/cash_price_normalize.py and scripts/provider_facts.py; see data/README-build.md",
+            "rows": dict(sorted(normalized.items())),
+        }, f, ensure_ascii=False, indent=1)
+        f.write(chr(10))
+    filled = sum(1 for v in normalized.values() if v["amount_usd"] is not None)
+    print("normalized:", len(normalized), "rows;", filled, "with amount_usd")

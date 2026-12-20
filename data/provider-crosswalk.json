@@ -1,0 +1,825 @@
+{
+ "description": "Canonical provider crosswalk. canonical_slug and display_name identify each provider; aliases are other names, spellings and review-page slugs used for the same provider (alias_source: cash_price_index, fact_sheet, review_page, review_slug). Names are matched after lowercasing and dropping non-alphanumerics.",
+ "providers": [
+  {
+   "canonical_slug": "agelessrx",
+   "display_name": "AgelessRx",
+   "aliases": [
+    {
+     "alias": "AgelessRx",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "agelessrx",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "advanced-wellness",
+     "slug": "agelessrx",
+     "review_url": "https://treatmentswise.com/advanced-wellness/reviews/agelessrx/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "altrx",
+   "display_name": "AltRx",
+   "aliases": [
+    {
+     "alias": "AltRx",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "altrx",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "weight-loss-treatments",
+     "slug": "altrx",
+     "review_url": "https://treatmentswise.com/weight-loss-treatments/reviews/altrx/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "bluechew",
+   "display_name": "BlueChew",
+   "aliases": [
+    {
+     "alias": "BlueChew",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "bluechew",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "ed-treatments",
+     "slug": "bluechew",
+     "review_url": "https://treatmentswise.com/ed-treatments/reviews/bluechew/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "bmimd",
+   "display_name": "bmiMD",
+   "aliases": [
+    {
+     "alias": "bmiMD",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "bmimd",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "advanced-wellness",
+     "slug": "bmimd",
+     "review_url": "https://treatmentswise.com/advanced-wellness/reviews/bmimd/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "coreage-rx",
+   "display_name": "CoreAge Rx",
+   "aliases": [
+    {
+     "alias": "CoreAge Rx",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "CoreAge Rx",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "dudemeds",
+   "display_name": "DudeMeds",
+   "aliases": [
+    {
+     "alias": "DudeMeds",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "DudeMeds",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "fem-excel",
+   "display_name": "Fem Excel",
+   "aliases": [
+    {
+     "alias": "Fem Excel",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "fem-excel",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "hormone-replacement-therapy",
+     "slug": "fem-excel",
+     "review_url": "https://treatmentswise.com/hormone-replacement-therapy/reviews/fem-excel/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "goodlife-health",
+   "display_name": "GoodLife Health",
+   "aliases": [
+    {
+     "alias": "GoodLife Health",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "GoodLife Health",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "hers",
+   "display_name": "Hers",
+   "aliases": [
+    {
+     "alias": "Hers",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "Hers",
+     "alias_source": "fact_sheet"
+    },
+    {
+     "alias": "Hers",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "hers",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "blood-testing",
+     "slug": "hers",
+     "review_url": "https://treatmentswise.com/blood-testing/reviews/hers/"
+    },
+    {
+     "category": "hair-loss-treatments",
+     "slug": "hers",
+     "review_url": "https://treatmentswise.com/hair-loss-treatments/reviews/hers/"
+    },
+    {
+     "category": "weight-loss-treatments",
+     "slug": "hers",
+     "review_url": "https://treatmentswise.com/weight-loss-treatments/reviews/hers/"
+    }
+   ],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "hims",
+   "display_name": "Hims",
+   "aliases": [
+    {
+     "alias": "Hims",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "Hims",
+     "alias_source": "fact_sheet"
+    },
+    {
+     "alias": "Hims",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "hims",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "blood-testing",
+     "slug": "hims",
+     "review_url": "https://treatmentswise.com/blood-testing/reviews/hims/"
+    },
+    {
+     "category": "ed-treatments",
+     "slug": "hims",
+     "review_url": "https://treatmentswise.com/ed-treatments/reviews/hims/"
+    },
+    {
+     "category": "hair-loss-treatments",
+     "slug": "hims",
+     "review_url": "https://treatmentswise.com/hair-loss-treatments/reviews/hims/"
+    }
+   ],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "hone-health",
+   "display_name": "Hone Health",
+   "aliases": [
+    {
+     "alias": "Hone Health",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "Hone Health",
+     "alias_source": "fact_sheet"
+    },
+    {
+     "alias": "Hone Health",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "hone",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "blood-testing",
+     "slug": "hone",
+     "review_url": "https://treatmentswise.com/blood-testing/reviews/hone/"
+    },
+    {
+     "category": "hormone-replacement-therapy",
+     "slug": "hone",
+     "review_url": "https://treatmentswise.com/hormone-replacement-therapy/reviews/hone/"
+    },
+    {
+     "category": "testosterone-replacement-therapy",
+     "slug": "hone",
+     "review_url": "https://treatmentswise.com/testosterone-replacement-therapy/reviews/hone/"
+    }
+   ],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "inner-balance",
+   "display_name": "Inner Balance",
+   "aliases": [
+    {
+     "alias": "Inner Balance",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "inner-balance",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "hormone-replacement-therapy",
+     "slug": "inner-balance",
+     "review_url": "https://treatmentswise.com/hormone-replacement-therapy/reviews/inner-balance/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "lifemd",
+   "display_name": "LifeMD",
+   "aliases": [
+    {
+     "alias": "LifeMD",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "LifeMD",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "male-excel",
+   "display_name": "Male Excel",
+   "aliases": [
+    {
+     "alias": "Male Excel",
+     "alias_source": "fact_sheet"
+    },
+    {
+     "alias": "Male Excel",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "male-excel",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "testosterone-replacement-therapy",
+     "slug": "male-excel",
+     "review_url": "https://treatmentswise.com/testosterone-replacement-therapy/reviews/male-excel/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "mangorx",
+   "display_name": "MangoRx",
+   "aliases": [
+    {
+     "alias": "MangoRx",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "MangoRx",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "mate",
+   "display_name": "Mate",
+   "aliases": [
+    {
+     "alias": "Mate",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "mate",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "ed-treatments",
+     "slug": "mate",
+     "review_url": "https://treatmentswise.com/ed-treatments/reviews/mate/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "maximus",
+   "display_name": "Maximus",
+   "aliases": [
+    {
+     "alias": "Maximus",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "Maximus",
+     "alias_source": "fact_sheet"
+    },
+    {
+     "alias": "Maximus",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "maximus",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "ed-treatments",
+     "slug": "maximus",
+     "review_url": "https://treatmentswise.com/ed-treatments/reviews/maximus/"
+    },
+    {
+     "category": "testosterone-replacement-therapy",
+     "slug": "maximus",
+     "review_url": "https://treatmentswise.com/testosterone-replacement-therapy/reviews/maximus/"
+    }
+   ],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "medvi",
+   "display_name": "MEDVi",
+   "aliases": [
+    {
+     "alias": "MEDVi",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "medvi",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "weight-loss-treatments",
+     "slug": "medvi",
+     "review_url": "https://treatmentswise.com/weight-loss-treatments/reviews/medvi/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "mochi-health",
+   "display_name": "Mochi Health",
+   "aliases": [
+    {
+     "alias": "Mochi Health",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "Mochi Health",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "noom",
+   "display_name": "Noom",
+   "aliases": [
+    {
+     "alias": "Noom",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "noom",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "weight-loss-treatments",
+     "slug": "noom",
+     "review_url": "https://treatmentswise.com/weight-loss-treatments/reviews/noom/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "peter-md",
+   "display_name": "Peter MD",
+   "aliases": [
+    {
+     "alias": "Peter MD",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "Peter MD",
+     "alias_source": "fact_sheet"
+    },
+    {
+     "alias": "PeterMD",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "petermd",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "testosterone-replacement-therapy",
+     "slug": "petermd",
+     "review_url": "https://treatmentswise.com/testosterone-replacement-therapy/reviews/petermd/"
+    }
+   ],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "plushcare",
+   "display_name": "PlushCare",
+   "aliases": [
+    {
+     "alias": "PlushCare",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "PlushCare",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "readyrx",
+   "display_name": "ReadyRx",
+   "aliases": [
+    {
+     "alias": "ReadyRx",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "readyrx",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "advanced-wellness",
+     "slug": "readyrx",
+     "review_url": "https://treatmentswise.com/advanced-wellness/reviews/readyrx/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "remedymeds",
+   "display_name": "RemedyMeds",
+   "aliases": [
+    {
+     "alias": "RemedyMeds",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "remedymeds",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "weight-loss-treatments",
+     "slug": "remedymeds",
+     "review_url": "https://treatmentswise.com/weight-loss-treatments/reviews/remedymeds/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "ro",
+   "display_name": "Ro",
+   "aliases": [
+    {
+     "alias": "Ro",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "Ro",
+     "alias_source": "fact_sheet"
+    },
+    {
+     "alias": "Ro",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "ro",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "ed-treatments",
+     "slug": "ro",
+     "review_url": "https://treatmentswise.com/ed-treatments/reviews/ro/"
+    },
+    {
+     "category": "hair-loss-treatments",
+     "slug": "ro",
+     "review_url": "https://treatmentswise.com/hair-loss-treatments/reviews/ro/"
+    },
+    {
+     "category": "weight-loss-treatments",
+     "slug": "ro",
+     "review_url": "https://treatmentswise.com/weight-loss-treatments/reviews/ro/"
+    }
+   ],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "rugiet",
+   "display_name": "Rugiet",
+   "aliases": [
+    {
+     "alias": "Rugiet",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "rugiet",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "ed-treatments",
+     "slug": "rugiet",
+     "review_url": "https://treatmentswise.com/ed-treatments/reviews/rugiet/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "rxspan-md",
+   "display_name": "RxSpan MD",
+   "aliases": [
+    {
+     "alias": "RxSpan MD",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "RxSpan MD",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "siphox-health",
+   "display_name": "SiPhox Health",
+   "aliases": [
+    {
+     "alias": "SiPhox Health",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "siphox-health",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "blood-testing",
+     "slug": "siphox-health",
+     "review_url": "https://treatmentswise.com/blood-testing/reviews/siphox-health/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "sunlight",
+   "display_name": "Sunlight",
+   "aliases": [
+    {
+     "alias": "Sunlight",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "sunlight",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "weight-loss-treatments",
+     "slug": "sunlight",
+     "review_url": "https://treatmentswise.com/weight-loss-treatments/reviews/sunlight/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "superpower",
+   "display_name": "Superpower",
+   "aliases": [
+    {
+     "alias": "Superpower",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "superpower",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "blood-testing",
+     "slug": "superpower",
+     "review_url": "https://treatmentswise.com/blood-testing/reviews/superpower/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "taurus-meds",
+   "display_name": "Taurus Meds",
+   "aliases": [
+    {
+     "alias": "Taurus Meds",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "titan",
+   "display_name": "Keeps TRT (legacy Titan page)",
+   "aliases": [
+    {
+     "alias": "Keeps TRT (legacy Titan page)",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "titan",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "testosterone-replacement-therapy",
+     "slug": "titan",
+     "review_url": "https://treatmentswise.com/testosterone-replacement-therapy/reviews/titan/"
+    }
+   ],
+   "in_cash_price_snapshot": false,
+   "note": "canonical_slug follows the published review slug 'titan'; the display name is the directory label."
+  },
+  {
+   "canonical_slug": "tmates",
+   "display_name": "TMates",
+   "aliases": [
+    {
+     "alias": "TMates",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "TMates",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "trimrx",
+   "display_name": "TrimRx",
+   "aliases": [
+    {
+     "alias": "TrimRx",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "trimrx",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "weight-loss-treatments",
+     "slug": "trimrx",
+     "review_url": "https://treatmentswise.com/weight-loss-treatments/reviews/trimrx/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  },
+  {
+   "canonical_slug": "weightwatchers-clinic",
+   "display_name": "WeightWatchers Clinic",
+   "aliases": [
+    {
+     "alias": "WeightWatchers Clinic",
+     "alias_source": "cash_price_index"
+    },
+    {
+     "alias": "WeightWatchers Clinic",
+     "alias_source": "fact_sheet"
+    }
+   ],
+   "review_pages": [],
+   "in_cash_price_snapshot": true
+  },
+  {
+   "canonical_slug": "winona",
+   "display_name": "Winona",
+   "aliases": [
+    {
+     "alias": "Winona",
+     "alias_source": "review_page"
+    },
+    {
+     "alias": "winona",
+     "alias_source": "review_slug"
+    }
+   ],
+   "review_pages": [
+    {
+     "category": "hormone-replacement-therapy",
+     "slug": "winona",
+     "review_url": "https://treatmentswise.com/hormone-replacement-therapy/reviews/winona/"
+    }
+   ],
+   "in_cash_price_snapshot": false
+  }
+ ]
+}
