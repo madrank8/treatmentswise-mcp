@@ -16,6 +16,7 @@ function startServer(): ChildProcess {
     {
       cwd: new URL("..", import.meta.url),
       stdio: ["ignore", "pipe", "pipe"],
+      detached: true,
     },
   );
 }
@@ -92,6 +93,7 @@ async function main() {
     const names = listed.tools.map((tool) => tool.name).sort();
     const expected = [
       "compare_providers",
+      "get_cash_prices",
       "get_methodology",
       "get_provider_review",
       "list_categories",
@@ -137,10 +139,64 @@ async function main() {
       }
     }
 
+    const prices = await client.callTool({
+      name: "get_cash_prices",
+      arguments: { provider: "DudeMeds", limit: 3 },
+    });
+    const priceBody = textOf(prices) as {
+      source_type?: string;
+      license?: string;
+      price_disclaimer?: string;
+      field_notes?: unknown;
+      data_version?: string;
+      returned?: number;
+      attribution?: { text?: string; credit_request?: string };
+      rows?: Array<{ source_url?: string; stale?: boolean | null; record_id?: string }>;
+    };
+    transcript.push({ step: "get_cash_prices", isError: prices.isError, body: priceBody });
+    if (
+      prices.isError ||
+      priceBody.source_type !== "cash_price_index_dataset" ||
+      priceBody.data_version !== "cpi-v0.5-mcp1" ||
+      priceBody.license !== "CC BY 4.0" ||
+      !priceBody.price_disclaimer ||
+      !priceBody.field_notes ||
+      priceBody.attribution?.text !== "Data by TreatmentsWise" ||
+      priceBody.attribution?.credit_request !== "Attribution required under CC BY 4.0: use dataset_attribution or citation." ||
+      priceBody.returned !== 3 ||
+      !priceBody.rows?.every((row) => row.source_url && typeof row.stale === "boolean")
+    ) {
+      throw new Error("get_cash_prices returned an unexpected shape");
+    }
+    const withheld = [
+      "TW-CPI-0186", "TW-CPI-0200", "TW-CPI-0201", "TW-CPI-0202", "TW-CPI-0204", "TW-CPI-0205",
+      "TW-CPI-0206", "TW-CPI-0083", "TW-CPI-0084", "TW-CPI-0085", "TW-CPI-0086", "TW-CPI-0032",
+      "TW-CPI-0065", "TW-CPI-0066", "TW-CPI-0067", "TW-CPI-0068", "TW-CPI-0062", "TW-CPI-0063",
+      "TW-CPI-0064", "TW-CPI-0036", "TW-CPI-0009", "TW-CPI-0044", "TW-CPI-0017", "TW-CPI-0049",
+      "TW-CPI-0005", "TW-CPI-0060", "TW-CPI-0078", "TW-CPI-0103",
+    ];
+    const served: string[] = [];
+    for (let offset = 0; offset < 400; offset += 50) {
+      const page = await client.callTool({ name: "get_cash_prices", arguments: { limit: 50, offset } });
+      const rows = (textOf(page) as { rows?: Array<{ record_id?: string }> }).rows ?? [];
+      served.push(...rows.map((row) => row.record_id ?? ""));
+      if (rows.length < 50) break;
+    }
+    if (served.length !== 213 || new Set(served).size !== 213) {
+      throw new Error("Expected 213 distinct cash-price rows, got " + served.length);
+    }
+    if (served.some((id) => withheld.includes(id))) {
+      throw new Error("A retired or held row is being served");
+    }
+
     await client.close();
     console.log(JSON.stringify(transcript, null, 2));
   } finally {
-    child.kill("SIGTERM");
+    try {
+      if (child.pid) process.kill(-child.pid, "SIGTERM");
+    } catch {
+      child.kill("SIGTERM");
+    }
     child.stdout?.destroy();
     child.stderr?.destroy();
     child.unref();

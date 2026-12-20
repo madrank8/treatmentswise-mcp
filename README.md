@@ -92,6 +92,7 @@ Every response includes `disclaimer`: “Informational comparison of published p
 | `get_provider_review` | Published prices, billing cycle, cancellation, refund policy, and last-checked date |
 | `compare_providers` | Those same fields for two to six reviews |
 | `get_methodology` | The published research process and the affiliate disclosure link |
+| `get_cash_prices` | Advertised cash-price rows from a snapshot of the TreatmentsWise Cash-Price Index v0.5 (weight loss only so far; CC BY 4.0). Not a ranking |
 
 `list_categories` takes no arguments.
 
@@ -179,6 +180,19 @@ Every tool result (and error) carries an `attribution` object. Credit is a polit
 - The server writes one log line per tool call with only the tool name, the category (taken from the result, never from what the caller typed), the client app name and the outcome, plus one line per `initialize` with the client name. It does not log IP addresses, search text or any user data. Client names are reduced to a short plain token; when a tool call arrives without `initialize` (the server is stateless), the User-Agent's first word is used.
 - Vercel keeps its own standard request logs on top of this.
 
+## Cash prices (Cash-Price Index snapshot)
+
+`get_cash_prices` and `GET /api/v1/cash-prices` serve rows from a versioned snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (`data/cash-prices.v0.5.json`, weight loss, 16 providers, 213 of 241 rows). They are labelled `source_type: "cash_price_index_dataset"` and `data_version: "cpi-v0.5-mcp1"`, and the dataset DOI is still pending.
+
+- **License.** These rows are licensed **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), which requires attribution. Every response carries `license`, `license_url`, `dataset_attribution`, `citation` and a `changes_note`. The CC BY terms cover only these rows; the review-page tools and endpoints keep their optional-credit note.
+- **Withheld rows.** 28 of 241 rows are not served: 5 retired WeightWatchers Clinic rows (TW-CPI-0200, 0201, 0202, 0204, 0205) and 23 rows held pending a re-check (the WeightWatchers Clinic Med+ row TW-CPI-0186; 21 rows from the 2026-12-15 stale re-check whose price changed, is no longer shown or conflicts, with reason codes pending_recheck_changed, _gone and _conflict; and TW-CPI-0103, the other side of the held first-month conflict, with reason pending_recheck_dependent). Any row whose live-sheet notes, conflicting value or supporting evidence reference a held row is held too. WeightWatchers Clinic Med+ membership pricing is pending re-check, and no current Med+ fee row is served. Rows whose source URL moved but whose price is unchanged are served with a row note, and the two Hers Zepbound rows whose conflicting value names the withdrawn 1,899 dollar card carry a row note too. See data/cash-prices.v0.5.excluded.json and withheld.held_pending_recheck in the response.
+- **Disclaimer and field notes.** Every response has a `price_disclaimer` (prices may have changed, not a quote or offer, calculated totals are TreatmentsWise calculations, restatement and partial-overlap rows must not be added to the row they repeat) and `field_notes` with the codebook definitions for conflict, limited scope, calculated totals, restatements and flag codes.
+- **Filters.** `provider` (name or fragment), `area` (only `weight loss` for now; other areas return `area_not_available`), `limit` (default 25; the tool allows 50, the API 200; values outside the range are clamped) and `offset`.
+- **Order and wording.** Rows are alphabetical by provider and plan. They are not a ranking and nothing is labelled cheapest or best.
+- **Freshness.** Every row keeps its `source_url`, `last_checked_date` and a per-request `stale` flag (last checked more than 30 days ago). The top level has `newest_last_checked_date` and `oldest_last_checked_date` of the matched rows; there is no single date for the whole set.
+- **Build.** `scripts/build-cash-prices-snapshot.py` rebuilds the snapshot from the dataset CSV, the record-id map, the codebook, CITATION.txt and a checked read of the live sheet. The build fails if any served row is marked SUPERSEDED there. The live read holds internal notes, so it is not checked in; `data/cash-prices.v0.5.build-check.json` records its sha256, read time and the result.
+- Prices change often. Quote a row with its `last_checked_date` and `source_url`, and tell readers to confirm on the provider's page.
+
 ## REST/JSON API (v1)
 
 Read-only GET endpoints over the same data and code as the MCP tools. No key. CORS allows GET from any origin.
@@ -188,8 +202,9 @@ Read-only GET endpoints over the same data and code as the MCP tools. No key. CO
 | `GET /api/v1/categories` | Category hubs and review counts |
 | `GET /api/v1/providers?category=&q=` | Alphabetical list of published reviews, filtered by category slug/name and name or keyword. Not a ranking |
 | `GET /api/v1/providers/{category}/{slug}` | One review's published terms: prices, billing, cancellation, refund, last checked |
+| `GET /api/v1/cash-prices?provider=&area=&limit=&offset=` | Cash-price rows from the Cash-Price Index v0.5 snapshot (weight loss only, CC BY 4.0), alphabetical, with per-row source_url and stale flag |
 | `GET /api/v1/methodology` | The published editorial methodology |
-| `GET /api/v1/license` | How to credit TreatmentsWise (a polite request, never a condition) |
+| `GET /api/v1/license` | How to credit TreatmentsWise (a polite request for the review-page endpoints) and the CC BY 4.0 terms that apply to the cash-price rows only |
 | `GET /api/v1/openapi.json` | OpenAPI 3.1 description |
 
 Every response has the same `attribution`, `data_as_of`, `stale`, `data_version` and `source_type` fields as the MCP tools, the ED-review note, and no provider emails or phone numbers. `attribution.url` is tagged `utm_source=api&utm_medium=api&utm_campaign=api_<endpoint>`; `review_url` is not.

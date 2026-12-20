@@ -1,0 +1,142 @@
+[
+ {
+  "record_id": "TW-CPI-0005",
+  "af_sheet_row": 199,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0009",
+  "af_sheet_row": 204,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0017",
+  "af_sheet_row": 212,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0032",
+  "af_sheet_row": 101,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0036",
+  "af_sheet_row": 110,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0044",
+  "af_sheet_row": 118,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0049",
+  "af_sheet_row": 127,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0060",
+  "af_sheet_row": 46,
+  "reason": "pending_recheck_conflict_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0062",
+  "af_sheet_row": 48,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0063",
+  "af_sheet_row": 49,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0064",
+  "af_sheet_row": 50,
+  "reason": "pending_recheck_gone_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0065",
+  "af_sheet_row": 51,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0066",
+  "af_sheet_row": 52,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0067",
+  "af_sheet_row": 53,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0068",
+  "af_sheet_row": 54,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0078",
+  "af_sheet_row": 71,
+  "reason": "pending_recheck_conflict_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0083",
+  "af_sheet_row": 76,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0084",
+  "af_sheet_row": 77,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0085",
+  "af_sheet_row": 78,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0086",
+  "af_sheet_row": 79,
+  "reason": "pending_recheck_changed_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0103",
+  "af_sheet_row": 488,
+  "reason": "pending_recheck_dependent_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0186",
+  "af_sheet_row": 149,
+  "reason": "held_pending_recheck_2026-12-15"
+ },
+ {
+  "record_id": "TW-CPI-0200",
+  "af_sheet_row": 181,
+  "reason": "retired_superseded_2026-11-30"
+ },
+ {
+  "record_id": "TW-CPI-0201",
+  "af_sheet_row": 182,
+  "reason": "retired_superseded_2026-11-30"
+ },
+ {
+  "record_id": "TW-CPI-0202",
+  "af_sheet_row": 506,
+  "reason": "retired_superseded_2026-11-30"
+ },
+ {
+  "record_id": "TW-CPI-0204",
+  "af_sheet_row": 508,
+  "reason": "retired_input_superseded_2026-11-30"
+ },
+ {
+  "record_id": "TW-CPI-0205",
+  "af_sheet_row": 509,
+  "reason": "retired_superseded_2026-12-02"
+ },
+ {
+  "record_id": "TW-CPI-0206",
+  "af_sheet_row": 532,
+  "reason": "pending_recheck_changed_2026-12-15"
+ }
+]
