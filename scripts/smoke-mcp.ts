@@ -157,7 +157,7 @@ async function main() {
     if (
       prices.isError ||
       priceBody.source_type !== "cash_price_index_dataset" ||
-      priceBody.data_version !== "cpi-v0.5-mcp1" ||
+      priceBody.data_version !== "cpi-v0.5-mcp2" ||
       priceBody.license !== "CC BY 4.0" ||
       !priceBody.price_disclaimer ||
       !priceBody.field_notes ||

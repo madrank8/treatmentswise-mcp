@@ -165,7 +165,7 @@ Every tool result (and error) carries an `attribution` object. Credit is a polit
   "source_type": "published_review_page",
   "data_as_of": "2026-11-22",
   "stale": false,
-  "data_version": "mcp-1.2.0"
+  "data_version": "mcp-1.3.0"
 }
 ```
 
@@ -182,7 +182,13 @@ Every tool result (and error) carries an `attribution` object. Credit is a polit
 
 ## Cash prices (Cash-Price Index snapshot)
 
-`get_cash_prices` and `GET /api/v1/cash-prices` serve rows from a versioned snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (`data/cash-prices.v0.5.json`, weight loss, 16 providers, 213 of 241 rows). They are labelled `source_type: "cash_price_index_dataset"` and `data_version: "cpi-v0.5-mcp1"`, and the dataset DOI is still pending.
+### v1.3.0 additions
+
+- **`provider_slug`** on cash-price rows, provider lists and review pages is the canonical provider slug from `data/provider-crosswalk.json`. It links the cash-price rows to the review pages even when the names differ (for example "Peter MD" and the review-page name "PeterMD" are both `peter-md`; Hone Health's review slug `hone` maps to `hone-health`). The `provider` and `slug` fields are unchanged. The cash-price response also lists `provider_crosswalk` (canonical slug, display name, aliases and review pages). A `provider` filter also accepts a canonical slug or alias.
+- **Normalized fields** on each cash-price row come from `data/cash-prices.v0.5.normalized.json`: `amount_usd`, `amount_is_from`, `amount_max_cents`, `unit`, `price_phase`, `normalization_status`, `normalization_note`, and the provider-level `states_served`, `hsa_fsa_eligible` (`hsa_fsa_note`) and `consult_mode` (`video_visit_required_statement`) with their source URL, last-checked date and flag. The 28 dataset columns are unchanged. `amount_usd` is null unless the row text states one amount (or a range, where it is the low end and `amount_max_cents` the high end), and it is served only when `normalization_status` is `auto` or `reviewed`. `amount_scope` says what the price covers (`medication_only`, `membership_only`, `all_in`, `calculated_total`, `fee`, `unknown`). Promo, limited-time, manufacturer-offer and effective-monthly prices, and month 1 totals, are `needs_review` until reviewed. The provider facts carry `*_stale` flags (older than 30 days) and `hsa_fsa_scope`. `unit` is `unknown` when the text states no billing unit. `field_notes.normalized_fields` describes each field.
+- **CSV**: `GET /api/v1/cash-prices.csv`, `GET /api/v1/cash-prices?format=csv`, and `get_cash_prices` with `format: "csv"`. Every CSV export (HTTP and MCP) starts with `#` comment lines: license and attribution, citation, data version, disclaimer (not medical advice), price disclaimer, compounded-medication notice, a pointer to the field notes, a summary of withheld rows, the changes note, and the provider and row notes for the returned rows. Keep these lines when republishing. The table then has the 28 dataset columns, the normalized columns, `is_compounded`, `stale` and `row_note`. The HTTP CSV also sends `X-Disclaimer`, `X-Price-Disclaimer` and `X-Compounded-Notice` headers.
+
+`get_cash_prices` and `GET /api/v1/cash-prices` serve rows from a versioned snapshot of the TreatmentsWise US Online Telehealth Cash-Price Index v0.5 (`data/cash-prices.v0.5.json`, weight loss, 16 providers, 213 of 241 rows). They are labelled `source_type: "cash_price_index_dataset"` and `data_version: "cpi-v0.5-mcp2"`, and the dataset DOI is still pending.
 
 - **License.** These rows are licensed **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), which requires attribution. Every response carries `license`, `license_url`, `dataset_attribution`, `citation` and a `changes_note`. The CC BY terms cover only these rows; the review-page tools and endpoints keep their optional-credit note.
 - **Withheld rows.** 28 of 241 rows are not served: 5 retired WeightWatchers Clinic rows (TW-CPI-0200, 0201, 0202, 0204, 0205) and 23 rows held pending a re-check (the WeightWatchers Clinic Med+ row TW-CPI-0186; 21 rows from the 2026-12-15 stale re-check whose price changed, is no longer shown or conflicts, with reason codes pending_recheck_changed, _gone and _conflict; and TW-CPI-0103, the other side of the held first-month conflict, with reason pending_recheck_dependent). Any row whose live-sheet notes, conflicting value or supporting evidence reference a held row is held too. WeightWatchers Clinic Med+ membership pricing is pending re-check, and no current Med+ fee row is served. Rows whose source URL moved but whose price is unchanged are served with a row note, and the two Hers Zepbound rows whose conflicting value names the withdrawn 1,899 dollar card carry a row note too. See data/cash-prices.v0.5.excluded.json and withheld.held_pending_recheck in the response.
@@ -203,6 +209,7 @@ Read-only GET endpoints over the same data and code as the MCP tools. No key. CO
 | `GET /api/v1/providers?category=&q=` | Alphabetical list of published reviews, filtered by category slug/name and name or keyword. Not a ranking |
 | `GET /api/v1/providers/{category}/{slug}` | One review's published terms: prices, billing, cancellation, refund, last checked |
 | `GET /api/v1/cash-prices?provider=&area=&limit=&offset=` | Cash-price rows from the Cash-Price Index v0.5 snapshot (weight loss only, CC BY 4.0), alphabetical, with per-row source_url and stale flag |
+| `GET /api/v1/cash-prices.csv` or `GET /api/v1/cash-prices?format=csv` | The same served cash-price rows as CSV (RFC 4180). Without `limit`/`offset` it returns every matching row. Adds `provider_slug` and the normalized fields. License and attribution are in the `Link`, `X-License`, `X-Dataset-Attribution` and `X-Dataset-Citation` headers (CC BY 4.0) |
 | `GET /api/v1/methodology` | The published editorial methodology |
 | `GET /api/v1/license` | How to credit TreatmentsWise (a polite request for the review-page endpoints) and the CC BY 4.0 terms that apply to the cash-price rows only |
 | `GET /api/v1/openapi.json` | OpenAPI 3.1 description |

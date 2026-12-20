@@ -21,6 +21,7 @@ import {
   type EnrichedReview,
 } from "./enrich";
 import { getCashPrices, type CashPrices } from "./cash-prices";
+import { providerSlugForReview } from "./providers";
 import { parseDirectory } from "./parse-directory";
 import { parseMethodology, type MethodologyPage } from "./parse-methodology";
 import { parseReviewHtml } from "./parse-review";
@@ -73,6 +74,8 @@ export interface SearchHit {
   provider_name: string;
   program: string | null;
   slug: string;
+  /** Canonical provider slug, the same value as provider_slug on cash-price rows. */
+  provider_slug: string | null;
   category: Pick<Category, "slug" | "name" | "hub_url" | "reviews_url">;
   review_url: string;
   sitemap_lastmod: string | null;
@@ -460,7 +463,13 @@ export class TreatmentsWise {
     review.provider_name = entry.provider_name || review.provider_name;
     if (!review.program && entry.program) review.program = entry.program;
     review.sitemap_lastmod = entry.sitemap_lastmod;
-    return { ok: true, data: enrichReview(review, this.now()) };
+    return {
+      ok: true,
+      data: {
+        ...enrichReview(review, this.now()),
+        provider_slug: providerSlugForReview(entry.category.slug, entry.slug, entry.provider_name),
+      },
+    };
   }
 
   private toHit(entry: CatalogEntry): SearchHit {
@@ -469,6 +478,7 @@ export class TreatmentsWise {
       provider_name: entry.provider_name,
       program: entry.program,
       slug: entry.slug,
+      provider_slug: providerSlugForReview(entry.category.slug, entry.slug, entry.provider_name),
       category: categoryRef(entry.category),
       review_url: entry.review_url,
       sitemap_lastmod: entry.sitemap_lastmod,

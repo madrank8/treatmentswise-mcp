@@ -4,6 +4,7 @@ import { DISCLAIMER, METHODOLOGY_URL, ORIGIN, SERVER_NAME, SERVER_VERSION } from
 import { CREDIT_REQUEST, DATA_VERSION, attributionFor, tagAttribution } from "./enrich";
 import { categoryOfResult, clientName, requestHeaders, sanitizeClient, consoleUsageLogger, usageEvent, type UsageLogger } from "./usage";
 import { TreatmentsWise, type Result } from "./service";
+import { cashPricesCsv, cashPricesCsvComments, snapshot, type CashPrices } from "./cash-prices";
 import { UpstreamError } from "./upstream";
 
 const READ_ONLY = {
@@ -263,10 +264,50 @@ function buildHandler(service: TreatmentsWise, logUsage: UsageLogger) {
               .describe('Treatment area. Only "weight loss" is available now.'),
             limit: z.number().int().min(1).max(50).optional().describe("Rows to return, default 25, at most 50."),
             offset: z.number().int().min(0).optional().describe("Rows to skip, for paging (see next_offset)."),
+            format: z
+              .enum(["json", "csv"])
+              .optional()
+              .describe('Response format. "json" (default) returns the usual JSON. "csv" returns matching served rows as CSV text; without limit and offset it returns every matching row.'),
           }),
           annotations: READ_ONLY,
         },
-        async (input, extra) => run("get_cash_prices", extra, () => service.getCashPrices(input)),
+        async (input, extra) => {
+          if (input.format !== "csv") return run("get_cash_prices", extra, () => service.getCashPrices(input));
+          let csvText = "";
+          let csvMeta: CashPrices | null = null;
+          const result = await run("get_cash_prices", extra, async () => {
+            const paged = input.limit !== undefined || input.offset !== undefined;
+            const first = await service.getCashPrices({ ...input, limit: paged ? input.limit ?? 50 : 50, offset: paged ? input.offset : 0 });
+            if (!first.ok) return first;
+            const rows = [...first.data.rows];
+            if (!paged) {
+              let next = first.data.next_offset;
+              while (next !== null) {
+                const more = await service.getCashPrices({ ...input, limit: 50, offset: next });
+                if (!more.ok) return more;
+                rows.push(...more.data.rows);
+                next = more.data.next_offset;
+              }
+            }
+            csvText = cashPricesCsv({ ...first.data, rows }, snapshot.columns);
+            csvMeta = { ...first.data, rows };
+            return first;
+          });
+          if (result.isError || csvMeta === null) return result;
+          const meta: CashPrices = csvMeta;
+          const comments = cashPricesCsvComments(meta, {
+            fieldNotes: "see /api/v1/cash-prices (JSON) field_notes",
+          });
+          return {
+            isError: false,
+            content: [
+              {
+                type: "text" as const,
+                text: comments.join("\n") + "\n" + csvText,
+              },
+            ],
+          };
+        },
       );
 
       server.registerResource(

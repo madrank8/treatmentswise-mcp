@@ -5,7 +5,7 @@ export const DISCLAIMER =
 export const ORIGIN = "https://treatmentswise.com";
 
 export const SERVER_NAME = "treatmentswise";
-export const SERVER_VERSION = "1.2.0";
+export const SERVER_VERSION = "1.3.0";
 export const REGISTRY_NAME = "com.treatmentswise/mcp";
 
 /** Registry description. The MCP Registry rejects descriptions longer than 100 characters. */
