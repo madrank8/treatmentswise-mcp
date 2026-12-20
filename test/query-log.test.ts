@@ -40,8 +40,24 @@ describe("query log", () => {
     }).p_category_id).toBe("weight-loss");
   });
 
-  it("does nothing when Supabase is not configured", async () => {
+  it("does nothing when any of the three settings is missing", async () => {
     expect(queryLogConfig({})).toBeNull();
+    const full = {
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_PUBLISHABLE_KEY: "publishable",
+      MCP_LOG_INGEST_TOKEN: "ingest-token",
+    };
+    for (const missing of ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "MCP_LOG_INGEST_TOKEN"] as const) {
+      const env = { ...full, [missing]: "" };
+      expect(queryLogConfig(env), missing).toBeNull();
+      const fetchImpl = vi.fn();
+      await expect(insertQueryLog(buildQueryLogRow({
+        surface: "rest_api",
+        toolOrEndpoint: "/api/v1/cash-prices",
+        resultCount: 1,
+      }), { env, fetchImpl: fetchImpl as unknown as typeof fetch })).resolves.toBe("skipped");
+      expect(fetchImpl).not.toHaveBeenCalled();
+    }
     const fetchImpl = vi.fn();
     await expect(insertQueryLog(buildQueryLogRow({
       surface: "rest_api",
@@ -55,16 +71,21 @@ describe("query log", () => {
     const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
     const row = buildQueryLogRow({ surface: "rest_api", toolOrEndpoint: "/api/v1/cash-prices.csv", resultCount: 0, area: "ED" });
     await expect(insertQueryLog(row, {
-      env: { SUPABASE_URL: "https://example.supabase.co/", SUPABASE_SERVICE_ROLE_KEY: "service-role" },
+      env: { SUPABASE_URL: "https://example.supabase.co/", SUPABASE_PUBLISHABLE_KEY: "publishable", MCP_LOG_INGEST_TOKEN: "ingest-token" },
       fetchImpl: fetchImpl as unknown as typeof fetch,
     })).resolves.toBe("sent");
     const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://example.supabase.co/rest/v1/rpc/log_mcp_query");
-    expect(JSON.parse(String(init.body)).p_result_count).toBe(0);
+    const body = JSON.parse(String(init.body));
+    expect(body.p_result_count).toBe(0);
+    expect(body.p_ingest_token).toBe("ingest-token");
+    const headers = init.headers as Record<string, string>;
+    expect(headers.apikey).toBe("publishable");
+    expect(headers.authorization).toBe("Bearer publishable");
 
     const failing = vi.fn(async () => { throw new Error("network"); });
     await expect(insertQueryLog(row, {
-      env: { SUPABASE_URL: "https://example.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service-role" },
+      env: { SUPABASE_URL: "https://example.supabase.co", SUPABASE_PUBLISHABLE_KEY: "publishable", MCP_LOG_INGEST_TOKEN: "ingest-token" },
       fetchImpl: failing as unknown as typeof fetch,
     })).resolves.toBe("failed");
   });

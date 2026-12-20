@@ -94,11 +94,12 @@ export function buildQueryLogRow(input: QueryLogInput): QueryLogRow {
   };
 }
 
-export function queryLogConfig(env: Record<string, string | undefined> = process.env): { url: string; key: string } | null {
+export function queryLogConfig(env: Record<string, string | undefined> = process.env): { url: string; key: string; token: string } | null {
   const url = env.SUPABASE_URL?.trim();
-  const key = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !key) return null;
-  return { url: url.replace(/\/$/, ""), key };
+  const key = env.SUPABASE_PUBLISHABLE_KEY?.trim();
+  const token = env.MCP_LOG_INGEST_TOKEN?.trim();
+  if (!url || !key || !token) return null;
+  return { url: url.replace(/\/$/, ""), key, token };
 }
 
 export async function insertQueryLog(
@@ -119,7 +120,7 @@ export async function insertQueryLog(
         "content-type": "application/json",
         prefer: "return=minimal",
       },
-      body: JSON.stringify(row),
+      body: JSON.stringify({ ...row, p_ingest_token: config.token }),
       signal: controller.signal,
     });
     return response.ok ? "sent" : "failed";
