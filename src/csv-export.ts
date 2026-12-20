@@ -5,6 +5,7 @@ import { CASH_PRICE_LICENSE_URL, COMPOUNDED_NOTICE, MAX_LIMIT, cashPricesCsv, ca
 import { DISCLAIMER } from "./constants";
 import { tagAttribution } from "./enrich";
 import { clientName } from "./usage";
+import { recordQueryLog, userAgentOf } from "./query-log";
 import { clientKey } from "./ratelimit";
 
 function intParam(value: string | null): number | undefined | null {
@@ -66,8 +67,25 @@ export async function handleCashPricesCsv(
     return jsonError(400, apiError("bad_request", "provider must be at most 80 characters, area at most 40, and limit (1 to " + MAX_LIMIT + ") and offset must be whole numbers.").error);
   }
   const paged = limit !== undefined || offset !== undefined;
+  const started = Date.now();
   const result = await deps.service.getCashPrices({ provider, area, limit: paged ? limit ?? MAX_LIMIT : MAX_LIMIT, offset: paged ? offset : 0 });
+  const logCsv = (resultCount: number, statusCode: number, outcome: string) => {
+    recordQueryLog({
+      surface: "rest_api",
+      toolOrEndpoint: endpoint === "cash_prices_csv" ? "/api/v1/cash-prices.csv" : "/api/v1/cash-prices",
+      clientKind: client,
+      userAgent: userAgentOf(request.headers),
+      area: area ?? null,
+      provider: provider ?? null,
+      format: "csv",
+      resultCount,
+      latencyMs: Date.now() - started,
+      statusCode,
+      outcome,
+    });
+  };
   if (!result.ok) {
+    logCsv(0, 400, result.error.error);
     deps.log({ event: "api_call", endpoint, category: null, client, outcome: "client_error" });
     return jsonError(400, result.error);
   }
@@ -110,6 +128,7 @@ export async function handleCashPricesCsv(
     "Access-Control-Expose-Headers": CORS_HEADERS["Access-Control-Expose-Headers"] + ", Link, X-License, X-Dataset-Attribution, X-Dataset-Citation, X-Data-Version, X-Row-Count, X-Disclaimer, X-Price-Disclaimer, X-Compounded-Notice, Content-Disposition",
     ...rateHeaders,
   };
+  logCsv(data.total_matches, 200, "ok");
   deps.log({ event: "api_call", endpoint, category: null, client, outcome: "ok" });
   if (matches(request.headers.get("if-none-match"), etag)) return new Response(null, { status: 304, headers });
   return new Response(request.method === "HEAD" ? null : csv, { status: 200, headers });
