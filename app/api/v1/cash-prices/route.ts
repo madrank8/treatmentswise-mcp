@@ -1,3 +1,4 @@
+import { recordQueryLog, userAgentOf } from "@/src/query-log";
 import { apiDeps, apiError, handleApi, preflight } from "@/src/api";
 import { MAX_LIMIT } from "@/src/cash-prices";
 import { formatParam, handleCashPricesCsv } from "@/src/csv-export";
@@ -28,7 +29,22 @@ export function GET(request: Request) {
         "provider must be at most 80 characters, area at most 40, and limit (1 to " + MAX_LIMIT + ") and offset must be whole numbers.",
       );
     }
-    return apiDeps.service.getCashPrices({ provider, area, limit, offset });
+    const started = Date.now();
+    const priced = await apiDeps.service.getCashPrices({ provider, area, limit, offset });
+    recordQueryLog({
+      surface: "rest_api",
+      toolOrEndpoint: "/api/v1/cash-prices",
+      clientKind: null,
+      userAgent: userAgentOf(request.headers),
+      area: area ?? null,
+      provider: provider ?? null,
+      format: "json",
+      resultCount: priced.ok ? priced.data.total_matches : 0,
+      latencyMs: Date.now() - started,
+      statusCode: priced.ok ? 200 : 400,
+      outcome: priced.ok ? "ok" : priced.error.error,
+    });
+    return priced;
   });
 }
 

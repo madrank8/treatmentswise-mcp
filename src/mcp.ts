@@ -2,6 +2,7 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { DISCLAIMER, METHODOLOGY_URL, ORIGIN, SERVER_NAME, SERVER_VERSION } from "./constants";
 import { CREDIT_REQUEST, DATA_VERSION, attributionFor, tagAttribution } from "./enrich";
+import { recordQueryLog, userAgentOf } from "./query-log";
 import { categoryOfResult, clientName, requestHeaders, sanitizeClient, consoleUsageLogger, usageEvent, type UsageLogger } from "./usage";
 import { TreatmentsWise, type Result } from "./service";
 import { cashPricesCsv, cashPricesCsvComments, snapshot, type CashPrices } from "./cash-prices";
@@ -272,7 +273,27 @@ function buildHandler(service: TreatmentsWise, logUsage: UsageLogger) {
           annotations: READ_ONLY,
         },
         async (input, extra) => {
-          if (input.format !== "csv") return run("get_cash_prices", extra, () => service.getCashPrices(input));
+          const started = Date.now();
+          const logCash = (resultCount: number, statusCode: number, outcome: string) => {
+            recordQueryLog({
+              surface: "mcp_tool",
+              toolOrEndpoint: "get_cash_prices",
+              clientKind: clientName(server.server.getClientVersion(), requestHeaders(extra)),
+              userAgent: userAgentOf(requestHeaders(extra)),
+              area: input.area ?? null,
+              provider: input.provider ?? null,
+              format: input.format ?? "json",
+              resultCount,
+              latencyMs: Date.now() - started,
+              statusCode,
+              outcome,
+            });
+          };
+          if (input.format !== "csv") {
+            const priced = await service.getCashPrices(input);
+            logCash(priced.ok ? priced.data.total_matches : 0, priced.ok ? 200 : 400, priced.ok ? "ok" : priced.error.error);
+            return run("get_cash_prices", extra, async () => priced);
+          }
           let csvText = "";
           let csvMeta: CashPrices | null = null;
           const result = await run("get_cash_prices", extra, async () => {
@@ -293,7 +314,11 @@ function buildHandler(service: TreatmentsWise, logUsage: UsageLogger) {
             csvMeta = { ...first.data, rows };
             return first;
           });
-          if (result.isError || csvMeta === null) return result;
+          if (result.isError || csvMeta === null) {
+            logCash(0, 400, "tool_error");
+            return result;
+          }
+          logCash((csvMeta as CashPrices).total_matches, 200, "ok");
           const meta: CashPrices = csvMeta;
           const comments = cashPricesCsvComments(meta, {
             fieldNotes: "see /api/v1/cash-prices (JSON) field_notes",
